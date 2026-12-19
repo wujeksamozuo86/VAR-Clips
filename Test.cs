@@ -141,36 +141,57 @@ static class Test{
   File.Delete(segment);
   File.WriteAllLines(Path.Combine(root,"regression.log"),result);
  }
- static void CheckSetup(string dir){
+ static void CheckSetup(string dir,bool live){
   Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);Application.EnableVisualStyles();
-  var actual=Task.Run(()=>FFmpegSetup.Find()).GetAwaiter().GetResult();
-  if(actual.path==null||FFmpegSetup.Compatible("gfxcapture AVOptions:\n monitor_idx <int>\n max_framerate <video_rate>\n resize_mode <int>\n scale_aspect 2")||Task.Run(()=>FFmpegSetup.Find(Array.Empty<string>())).GetAwaiter().GetResult().present)throw new Exception("Test FFmpeg");
-  foreach(string mode in new[]{"install","manual","fail","exit","retry"}){
-   bool installed=false,opened=false;int installs=0;
-   using var gate=new FFmpegDialog(mode=="fail",mode!="manual",()=>Task.FromResult((installed?actual.path:null,false)),
-    ()=>{installs++;installed=mode=="install";return Task.CompletedTask;},()=>opened=true);
+  if(FFmpegSetup.Compatible("gfxcapture AVOptions:\n monitor_idx <int>\n max_framerate <video_rate>\n resize_mode <int>\n scale_aspect 2")||Task.Run(()=>FFmpegSetup.Find(Array.Empty<string>())).GetAwaiter().GetResult().present)throw new Exception("Test FFmpeg");
+  string folder=Path.Combine(dir,"isolated-"+Guid.NewGuid().ToString("N"));
+  string path=Path.Combine(folder,"ffmpeg.exe");
+  var progress=new Progress<string>();
+  try{
+   FFmpegInstaller.Unpack(new MemoryStream(new byte[]{1,2}),2,new string('0',64),folder,progress,CancellationToken.None).GetAwaiter().GetResult();
+   throw new Exception("Checksum");
+  }catch(InvalidDataException e)when(e.Message.Contains("SHA-256")){}
+  if(Directory.EnumerateFileSystemEntries(folder).Any())throw new Exception("Cleanup");
+  foreach(string mode in live?new[]{"live"}:new[]{"install","fail","exit","retry","cancel"}){
+   bool installed=false;int installs=0;
+   async Task Fetch(IProgress<string> notify,CancellationToken ct){
+    installs++;
+    if(mode=="live")await FFmpegInstaller.Install(folder,notify,ct);
+    if(mode=="fail"&&installs==1)throw new InvalidDataException("Test");
+    if(mode=="cancel")await Task.Delay(10000,ct);
+    installed=true;
+   }
+   using var gate=new FFmpegDialog(mode=="fail",()=>live?FFmpegSetup.Find(new[]{path}):Task.FromResult((installed?path:null,false)),Fetch);
    gate.StartPosition=FormStartPosition.Manual;gate.Location=new Point(-20000,-20000);
    void Click(string name)=>gate.Controls.OfType<Button>().Single(b=>b.Text==name).PerformClick();
    Exception failure=null;
    gate.Shown+=(_,_)=>gate.BeginInvoke((Action)(()=>{
     try{
-     if(mode=="install"||mode=="manual"){
+     if(mode=="install"){
       using var image=new Bitmap(gate.Width,gate.Height);
       gate.DrawToBitmap(image,new Rectangle(Point.Empty,gate.Size));
-      image.Save(Path.Combine(dir,mode+".png"),System.Drawing.Imaging.ImageFormat.Png);
+      image.Save(Path.Combine(dir,"install.png"),System.Drawing.Imaging.ImageFormat.Png);
      }
      if(mode=="exit"){Click("Zakończ");return;}
-     if(mode!="retry")Click("Pobierz");
+     if(mode=="retry"){installed=true;Click("Sprawdź ponownie");return;}
+     Click("Pobierz");
+     if(mode=="cancel"){Click("Zakończ");return;}
      if(mode=="fail")Click("Pobierz");
-     if(mode!="install"){installed=true;Click("Sprawdź ponownie");}
-    }catch(Exception e){failure=e;}
-    finally{if(gate.DialogResult==DialogResult.None)gate.Close();}
+     if(live){
+      var timer=new System.Windows.Forms.Timer{Interval=500};
+      timer.Tick+=(_,_)=>{
+       if(gate.IsDisposed||!gate.Visible){timer.Stop();return;}
+       File.WriteAllText(Path.Combine(dir,"progress"),gate.Controls.OfType<Label>().Last().Text);
+       if(gate.Controls.OfType<Button>().Single(b=>b.Text=="Pobierz").Enabled){timer.Stop();gate.Close();}
+      };timer.Start();
+     }
+    }catch(Exception e){failure=e;gate.Close();}
    }));
    var result=gate.ShowDialog();
    if(failure!=null)throw failure;
-   if((mode!="exit")!=(result==DialogResult.OK&&gate.Selected==actual.path)||opened!=(mode=="manual"||mode=="fail")||installs!=(mode=="install"||mode=="fail"?1:0))throw new Exception("Dialog "+mode);
+   if((mode!="exit"&&mode!="cancel")!=(result==DialogResult.OK&&gate.Selected==path)||installs!=(mode=="fail"?2:mode=="exit"||mode=="retry"?0:1))throw new Exception("Dialog "+mode);
   }
-  File.WriteAllText(Path.Combine(dir,"setup-ok"),actual.path);
+  File.WriteAllText(Path.Combine(dir,"setup-ok"),live?path:"OK");
  }
  [STAThread]static void Main(string[] args){
   if(args.Length==2&&args[0]=="--test-history"){
@@ -185,9 +206,9 @@ static class Test{
    }
    File.WriteAllLines(Path.Combine(args[1],"history.txt"),result);return;
   }
-  if(args.Length==2&&args[0]=="--test-setup"){
+  if(args.Length==2&&(args[0]=="--test-setup"||args[0]=="--test-setup-live")){
    Directory.CreateDirectory(args[1]);
-   try{CheckSetup(args[1]);}catch(Exception e){File.WriteAllText(Path.Combine(args[1],"err"),e.ToString());Environment.ExitCode=1;}
+   try{CheckSetup(args[1],args[0]=="--test-setup-live");}catch(Exception e){File.WriteAllText(Path.Combine(args[1],"err"),e.ToString());Environment.ExitCode=1;}
    return;
   }
   if(args.Length==2&&args[0]=="--test-encoders"){

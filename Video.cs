@@ -28,6 +28,16 @@ class Config{
 }
 static class Tool{
  public static string FFmpeg{get;set;}="ffmpeg";
+ // FFmpeg 9.1 moved thread_queue_size to the output side. Probe once before capture.
+ static readonly Lazy<bool> InputQueue=new(()=>{
+  try{
+   using var p=Process.Start(Cmd(FFmpeg,"-nostdin -loglevel error -thread_queue_size 8 -f lavfi -i color=s=16x16 -frames:v 1 -f null -"));
+   if(p.WaitForExit(4000))return p.ExitCode==0;
+   p.Kill();
+  }catch{}
+  return false;
+ });
+ public static string QueueArg(int count)=>InputQueue.Value?$"-thread_queue_size {count} ":"";
  public static string Q(string s)=>"\""+s.Replace("\"","")+"\"";
  public static ProcessStartInfo Cmd(string exe,string args)=>new(exe=="ffmpeg"?FFmpeg:exe,args){UseShellExecute=false,CreateNoWindow=true,RedirectStandardError=true,RedirectStandardOutput=true,RedirectStandardInput=true};
  public static async Task<string> Run(string args,string exe="ffmpeg"){
@@ -99,7 +109,7 @@ class Capture:IDisposable{
  internal string BuildMux(string pipe,bool synth){
   int n=tracks.Count+1,offset=Math.Clamp(c.AudioOffsetMs,-1000,1000);
   string input=synth?"-f lavfi -i "+Tool.Q("aevalsrc="+string.Join("|",Enumerable.Range(1,n*2).Select(i=>$"0.08*sin({i*220}*PI*t)"))+":s=48000"):
-   $"-thread_queue_size 512 -probesize 32 -analyzeduration 0 -f f32le -ar 48000 -ac {n*2} -i "+Tool.Q(@"\\.\pipe\"+pipe);
+   Tool.QueueArg(512)+$"-probesize 32 -analyzeduration 0 -f f32le -ar 48000 -ac {n*2} -i "+Tool.Q(@"\\.\pipe\"+pipe);
   string delay=offset>0?$"adelay={offset}:all=1,":"";
   string filters="[1:a]"+delay+"asplit="+n+string.Concat(Enumerable.Range(0,n).Select(i=>$"[x{i}]"));
   string map="";
@@ -107,7 +117,7 @@ class Capture:IDisposable{
    filters+=$";[x{i}]pan=stereo|c0=c{i*2}|c1=c{i*2+1}[a{i}]";
    map+=$" -map [a{i}] -metadata:s:a:{i} handler_name="+Tool.Q(i==0?"B3 • Miks":tracks[i-1].Name);
   }
-  return "-hide_banner -nostdin -loglevel level+error -y -thread_queue_size 256 -probesize 32 -analyzeduration 0 -f mp4 -i pipe:0 "+
+  return "-hide_banner -nostdin -loglevel level+error -y "+Tool.QueueArg(256)+"-probesize 32 -analyzeduration 0 -f mp4 -i pipe:0 "+
    input+" -filter_complex "+Tool.Q(filters)+" -map 0:v:0"+map+" -c:v copy -c:a aac -b:a 192k -shortest"+Output;
  }
  public bool EncoderFailure {get;private set;}

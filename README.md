@@ -1,6 +1,6 @@
 # VAR Clips
 
-**Nagrywanie gier i edycja klipów na Windows 11** · Wersja testowa 0.2.8 · Autor OkiemTestera
+**Nagrywanie gier i edycja klipów na Windows 11** · Wersja testowa 0.2.9 · Autor OkiemTestera
 
 Gdy uda Ci się ciekawa akcja, naciśnij **F12**. VAR Clips zapisze ostatnie sekundy lub minuty rozgrywki z bufora. Długość klipu wybierasz wcześniej. W PUBG możesz też włączyć automatyczny zapis po zabójstwie, powaleniu, śmierci lub wygranej.
 
@@ -15,7 +15,7 @@ Rozpakuj całą paczkę dla Windows x64 i uruchom `VAR-Clips.exe`. Przy aktualiz
 | Składnik | Do czego jest potrzebny |
 | --- | --- |
 | Windows 11 x64 i [.NET Desktop Runtime 8 x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) | Uruchomienie aplikacji. Na stronie Microsoftu wybierz **.NET Desktop Runtime** dla Windows x64. |
-| [FFmpeg Full Build](https://www.gyan.dev/ffmpeg/builds/#release-builds) z filtrem `gfxcapture` | Przechwytywanie obrazu, kodowanie i eksport. Jeśli program nie wykryje zgodnej wersji, kliknij **Pobierz**. VAR Clips spróbuje zainstalować ją przez WinGet. |
+| [FFmpeg dla Windows](https://www.gyan.dev/ffmpeg/builds/#release-builds) z filtrem `gfxcapture` | Przechwytywanie obrazu, kodowanie i eksport. Jeśli program nie wykryje zgodnej wersji, kliknij **Pobierz**. VAR Clips pobierze i zainstaluje aktualne stabilne wydanie automatycznie. |
 | Windows OCR z odpowiednim pakietem językowym i systemowy .NET Framework | Automatyczne rozpoznawanie komunikatów w PUBG. Do ręcznego zapisu klipów OCR jest zbędny. |
 
 VAR Clips działa lokalnie, bez OBS, Overwolfa i konta w serwisie. Internet jest potrzebny do pobrania brakujących składników. VAR Mixer jest opcjonalny.
@@ -77,6 +77,12 @@ Wybierz widok **Szczegóły** lub **Miniatury** i otwórz klip. Podgląd, oś cz
 <details>
 <summary>Historia wersji, szczegóły techniczne i testy</summary>
 
+## Zmiany w wersji 0.2.9
+
+Przy braku zgodnej wersji kliknij **Pobierz**. Program pobierze najnowsze stabilne wydanie FFmpeg Essentials dla Windows z gyan.dev, zweryfikuje sumę SHA-256 archiwum i sprawdzi obsługę przechwytywania obrazu. Po udanej instalacji otworzy się główne okno.
+
+FFmpeg trafia do %LOCALAPPDATA%\VARClips\Tools\FFmpeg. WinGet i uprawnienia administratora nie są wymagane. Instalator nie zmienia systemowej zmiennej PATH i pozostawia działające instalacje bez zmian. **Zakończ** anuluje pobieranie. Po błędzie możesz ponownie wybrać **Pobierz**.
+
 ## Zmiany w wersji 0.2.8
 
 - OCR porównuje rodzaj zdarzenia i nick, pomija opis broni i toleruje część błędów odczytu. Przez 10 sekund od ostatniego odczytu powtórzenia tej samej akcji nie wywołują kolejnego zapisu.
@@ -87,7 +93,6 @@ Wybierz widok **Szczegóły** lub **Miniatury** i otwórz klip. Podgląd, oś cz
 
 Przed otwarciem głównego okna program sprawdza, czy FFmpeg daje się uruchomić i obsługuje przechwytywanie konkretnego okna i monitora przez gfxcapture. Sprawdza folder aplikacji, skróty WinGet i PATH. Nie pobiera niczego bez kliknięcia „Pobierz”.
 
-Jeśli brakuje zgodnej wersji, wybierz „Pobierz”, aby zainstalować Gyan.FFmpeg dla swojego konta przez WinGet. Po udanej weryfikacji otworzy się VAR Clips. Jeśli WinGet nie działa, „Pobierz” otworzy https://www.gyan.dev/ffmpeg/builds/#release-builds. Rozpakuj wersję Release Full i skopiuj bin\ffmpeg.exe do folderu z VAR-Clips.exe. Kliknij „Sprawdź ponownie”. Przycisk „Zakończ” zamyka VAR Clips. Rozpoczęta instalacja WinGet może działać dalej.
 
 ## Zmiany w wersji 0.2.6
 
