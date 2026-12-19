@@ -1,69 +1,81 @@
-# VAR Clips 0.2.8 dla Windows x64
+# VAR Clips
 
-VAR Clips to aplikacja przeznaczona do nagrywania rozgrywki, tworzenia klipów oraz ich szybkiej edycji. Pozwala zachować najważniejsze momenty z gry bez konieczności nagrywania całej sesji.
+**Nagrywanie gier i edycja klipów na Windows 11** · Wersja testowa 0.2.8 · Autor OkiemTestera
 
-Program działa w tle, przechowując w buforze ostatnie sekundy lub minuty rozgrywki. Wystarczy nacisnąć wybrany skrót klawiszowy, aby zapisać interesujący fragment. W przypadku obsługiwanych gier aplikacja może również automatycznie rozpoznawać określone zdarzenia i zapisywać klipy bez ingerencji użytkownika.
-🎬 Najważniejsze funkcje
-- Nagrywanie gier, wybranego okna lub całego pulpitu.
-- Przechwytywanie wybranego okna gry również po użyciu ALT + TAB, bez przełączania nagrania na pulpit.
-- Automatyczne uruchamianie bufora po wykryciu gry.
-- Zapisywanie ostatnich sekund lub minut rozgrywki jednym przyciskiem.
-- Nagrywanie pełnych sesji za pomocą funkcji REC.
-- Konfigurowalne skróty klawiszowe.
-- Możliwość przechowywania bufora w pamięci RAM lub na dysku.
-- Powiadomienia ekranowe o zapisanych klipach.
-- Opcjonalne uruchamianie wraz z systemem Windows.
-🎯 Automatyczne wykrywanie zdarzeń
-VAR Clips wykorzystuje technologię OCR do rozpoznawania komunikatów wyświetlanych podczas rozgrywki.
+Gdy uda Ci się ciekawa akcja, naciśnij **F12**. VAR Clips zapisze ostatnie sekundy lub minuty rozgrywki z bufora. Długość klipu wybierasz wcześniej. W PUBG możesz też włączyć automatyczny zapis po zabójstwie, powaleniu, śmierci lub wygranej.
 
-Obecnie obsługiwaną grą jest PUBG: BATTLEGROUNDS.
-Zdarzenie  	              Automatyczny zapis
+![Panel nagrywania VAR Clips z dwuminutowym buforem w RAM i trzema aktywnymi ścieżkami dźwięku](docs/screenshots/nagrywanie.webp)
 
-Zabójstwo przeciwnika	            ✅
-Powalenie przeciwnika             ✅
-Śmierć gracza	                    ✅
-Powalenie gracza	                 ✅
-Wygrana – Chicken Dinner	         ✅
+[Uruchomienie](#uruchomienie-programu) · [Ustawienia](#ustawienia) · [Obraz](#obraz) · [Dźwięk](#dźwięk) · [Zdarzenia PUBG](#zdarzenia-pubg) · [Biblioteka i edytor](#biblioteka-i-edytor)
 
-Każde zdarzenie można niezależnie włączyć lub wyłączyć oraz określić czas nagrywania przed jego wystąpieniem i po nim.
+## Uruchomienie programu
 
-Aplikacja analizuje przechwytywany obraz, nie ingeruje w pamięć gry i nie wymaga dostępu do jej API. Skuteczność rozpoznawania zależy od czytelności komunikatów ekranowych.
-🔊 Obsługa dźwięku
-- Nagrywanie wielu niezależnych ścieżek dźwiękowych.
-- Oddzielne nagrywanie gry, mikrofonu i Discorda przy odpowiedniej konfiguracji urządzeń audio.
-- Integracja z VAR Mixer i obsługa miksu B3.
-- Możliwość wyboru sygnału przed lub po regulacji głośności.
-- Regulacja poziomu poszczególnych ścieżek podczas eksportowania klipów.
-🎥 Obsługiwane kodery obrazu
-VAR Clips automatycznie wykrywa dostępne kodery i sprawdza ich działanie podczas uruchamiania.
-Dostępność poszczególnych koderów zależy od posiadanego sprzętu i zainstalowanych sterowników.
+Rozpakuj całą paczkę dla Windows x64 i uruchom `VAR-Clips.exe`. Przy aktualizacji najpierw zamknij poprzednią wersję. Program zachowa ustawienia i nagrania.
 
-Użytkownik może samodzielnie ustawić rozdzielczość, liczbę klatek na sekundę, bitrate oraz profil jakości nagrania.
-✂️ Wbudowany edytor klipów
-- Biblioteka nagrań z widokiem szczegółowym i miniaturami.
-- Odtwarzanie nagrań bezpośrednio w aplikacji.
-- Zaznaczanie fragmentów myszką na osi czasu.
-- Przycinanie początku i końca nagrania.
-- Wycinanie dowolnych fragmentów ze środka klipu.
-- Automatyczne łączenie pozostałych fragmentów.
-- Eksport do formatu MP4.
-- Eksport z ograniczeniem rozmiaru pliku, ułatwiający udostępnianie materiałów na Discordzie.
+| Składnik | Do czego jest potrzebny |
+| --- | --- |
+| Windows 11 x64 i [.NET Desktop Runtime 8 x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) | Uruchomienie aplikacji. Na stronie Microsoftu wybierz **.NET Desktop Runtime** dla Windows x64. |
+| [FFmpeg Full Build](https://www.gyan.dev/ffmpeg/builds/#release-builds) z filtrem `gfxcapture` | Przechwytywanie obrazu, kodowanie i eksport. Jeśli program nie wykryje zgodnej wersji, kliknij **Pobierz**. VAR Clips spróbuje zainstalować ją przez WinGet. |
+| Windows OCR z odpowiednim pakietem językowym i systemowy .NET Framework | Automatyczne rozpoznawanie komunikatów w PUBG. Do ręcznego zapisu klipów OCR jest zbędny. |
 
-**Wymagania systemowe**
-- System operacyjny	Windows 11 64-bit
-- Środowisko uruchomieniowe	Microsoft .NET Desktop Runtime 8 x64
-- Obsługa multimediów	FFmpeg z obsługą gfxcapture
-- Karta graficzna	AMD, NVIDIA lub Intel z obsługiwanym koderem sprzętowym, opcjonalnie kodowanie CPU
-- Pamięć RAM	Zależnie od ustawionej jakości i długości bufora
-- Miejsce na dysku	Zależnie od liczby i jakości nagrań
-- Automatyczne wykrywanie zdarzeń	Systemowy składnik Windows OCR wraz z odpowiednim pakietem językowym i .NET Framework
-- Internet	Wymagany do pobrania brakujących składników
+VAR Clips działa lokalnie, bez OBS, Overwolfa i konta w serwisie. Internet jest potrzebny do pobrania brakujących składników. VAR Mixer jest opcjonalny.
 
-**Wymagane oprogramowanie**
-- Microsoft .NET Desktop Runtime 8 x64 .NET
-- FFmpeg – wersja Full Build CODEX FFMPEG @ gyan.dev
+## Ustawienia
 
-VAR Clips automatycznie sprawdza obecność i kompatybilność FFmpeg. Jeżeli odpowiednia wersja nie jest dostępna, program wyświetli okno umożliwiające jej pobranie i instalację.
+Wybierz grę z listy, okno lub monitor. Aby bufor uruchamiał się dopiero po wykryciu gry, dodaj jej plik EXE i włącz **Czekaj na grę**. Możesz też włączyć start programu przy logowaniu do Windows. Wskaż folder klipów, wybierz RAM lub dysk dla bufora i kliknij **Zastosuj**.
+
+| Domyślny skrót | Działanie |
+| --- | --- |
+| **F12** | Zapisuje ostatni fragment z bufora. Jeśli bufor dopiero się zapełnia, zapisuje dostępny materiał. |
+| **Ctrl + F10** | Uruchamia lub zatrzymuje bufor. |
+| **Ctrl + F11** | Rozpoczyna lub kończy pełne nagranie **REC**. |
+
+Skróty można zmienić. Przy zapisie klipu w lewym górnym rogu pojawia się powiadomienie. Program nie usuwa automatycznie zapisanych nagrań.
+
+![Ustawienia źródła, listy gier, folderu klipów, długości bufora i skrótów globalnych](docs/screenshots/ustawienia.webp)
+
+## Obraz
+
+Przy starcie program sprawdza kodery **AMD AMF, NVIDIA NVENC, Intel Quick Sync** oraz **CPU H.264**. Dostępność H.264, HEVC i AV1 zależy od sprzętu i sterowników. Możesz wybrać profil jakości albo ustawić rozdzielczość, FPS i przepływność samodzielnie.
+
+Przy 30 Mb/s dwie minuty samego obrazu zajmują około **450 MB**. Zostaw dodatkowe miejsce na dźwięk, dłuższe reguły zdarzeń i pliki tymczasowe.
+
+> Jeśli po Alt+Tab pulpit ma pozostać poza nagraniem, wybierz **grę lub jej okno**. Tryb okna bez ramek zmniejsza ryzyko zatrzymania obrazu, gdy gra traci fokus. Przechwytywanie monitora obejmuje wszystko, co na nim widać.
+
+![Własny profil obrazu z koderem AMD AMF H.264, rozdzielczością 1920 × 1080, 60 FPS i 30 Mb/s](docs/screenshots/obraz.webp)
+
+## Dźwięk
+
+Aby później osobno regulować głośność gry, Discorda i mikrofonu, przypisz im różne urządzenia audio i włącz **Zapis** przy każdej ścieżce. Na przykładzie poniżej gra i Discord korzystają z dwóch wirtualnych wyjść, a mikrofon z osobnego wejścia.
+
+Pierwsza ścieżka w pliku to miks. Przełącznik **Miks** decyduje, które źródła do niego trafią. Możesz też pobrać przypisania B3 z VAR Mixera. **PRE** pomija suwak głośności kanału, a **POST** uwzględnia jego ustawienie.
+
+![Osobne urządzenia dla gry, Discorda i mikrofonu oraz przełączniki zapisu i miksu](docs/screenshots/dzwiek.webp)
+
+## Zdarzenia PUBG
+
+Wybierz okno gry `TslGame.exe`, otwórz **Zdarzenia** i włącz **OCR**. Dla każdej akcji ustaw osobno czas przed zdarzeniem i po nim. Przykładowo 30 sekund przed zabójstwem i 10 sekund po nim daje 40-sekundowy klip.
+
+Możesz niezależnie włączyć **zabójstwo, powalenie przeciwnika, własną śmierć, własne powalenie i wygraną**. Każde wykryte zdarzenie otrzymuje osobny klip, nawet gdy nagrania częściowo się pokrywają.
+
+Program odczytuje komunikaty z obrazu gry bez dostępu do jej pamięci ani API. Próbuje pomijać akcje obserwowanych graczy i powtórzenia tej samej informacji. Krótko widoczne lub nieczytelne komunikaty mogą zostać pominięte.
+
+![Reguły zapisu dla pięciu zdarzeń PUBG z osobnymi czasami przed akcją i po niej](docs/screenshots/zdarzenia.webp)
+
+## Biblioteka i edytor
+
+Wybierz widok **Szczegóły** lub **Miniatury** i otwórz klip. Podgląd, oś czasu i narzędzia edycji są w tym samym oknie.
+
+1. Przeciągnij myszą po pasku klatek albo ustaw **A** przez **Shift + klik** i **B** przez **Ctrl + klik**.
+2. Wybierz **Zachowaj A–B**, aby przyciąć nagranie do zaznaczenia, lub **Wytnij A–B**, aby usunąć fragment ze środka. Możesz wskazać kilka cięć. Przy eksporcie pozostałe części zostaną połączone.
+3. W **Cięcia i miks** dostosuj poziomy ścieżek. Wybierz **Zapisz kopię MP4** albo **Na Discord**, aby przygotować plik z wybranym limitem rozmiaru. Plik wysyłasz na Discord samodzielnie.
+
+![Biblioteka z miniaturami, podglądem klipu, znacznikami A i B oraz opcjami eksportu](docs/screenshots/biblioteka.webp)
+
+---
+
+<details>
+<summary>Historia wersji, szczegóły techniczne i testy</summary>
 
 ## Zmiany w wersji 0.2.8
 
@@ -207,3 +219,5 @@ Test programu na materiale syntetycznym objął bufor RAM i dysk, równoczesne k
 Sesja testowa zwróciła odmowę dostępu 0x80070005 przy próbie Windows Graphics Capture na oknie testowym. Brak testu gry na żywo, rzeczywistych wejść WASAPI, synchronizacji, powiadomienia na pełnym ekranie, pracy w tle, autostartu. Nie potwierdzono zgodności wszystkich wydań miksera.
 
 Pierwsza próba na komputerze docelowym powinna objąć okno bez ramek, 15 s bufora, krótkie wypowiedzi na osobnych kanałach i przełączenie Alt+Tab na nieszkodliwe okno. Sprawdź obraz oraz odsłuch każdej ścieżki przed dłuższą sesją.
+
+</details>
