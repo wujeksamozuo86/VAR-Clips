@@ -1,6 +1,69 @@
 # VAR Clips 0.2.8 dla Windows x64
 
-Zamknij poprzednią wersję i uruchom VAR-Clips.exe z folderu VAR-Clips-0.2.8. Program korzysta z dotychczasowych ustawień.
+VAR Clips to aplikacja przeznaczona do nagrywania rozgrywki, tworzenia klipów oraz ich szybkiej edycji. Pozwala zachować najważniejsze momenty z gry bez konieczności nagrywania całej sesji.
+
+Program działa w tle, przechowując w buforze ostatnie sekundy lub minuty rozgrywki. Wystarczy nacisnąć wybrany skrót klawiszowy, aby zapisać interesujący fragment. W przypadku obsługiwanych gier aplikacja może również automatycznie rozpoznawać określone zdarzenia i zapisywać klipy bez ingerencji użytkownika.
+🎬 Najważniejsze funkcje
+- Nagrywanie gier, wybranego okna lub całego pulpitu.
+- Przechwytywanie wybranego okna gry również po użyciu ALT + TAB, bez przełączania nagrania na pulpit.
+- Automatyczne uruchamianie bufora po wykryciu gry.
+- Zapisywanie ostatnich sekund lub minut rozgrywki jednym przyciskiem.
+- Nagrywanie pełnych sesji za pomocą funkcji REC.
+- Konfigurowalne skróty klawiszowe.
+- Możliwość przechowywania bufora w pamięci RAM lub na dysku.
+- Powiadomienia ekranowe o zapisanych klipach.
+- Opcjonalne uruchamianie wraz z systemem Windows.
+🎯 Automatyczne wykrywanie zdarzeń
+VAR Clips wykorzystuje technologię OCR do rozpoznawania komunikatów wyświetlanych podczas rozgrywki.
+
+Obecnie obsługiwaną grą jest PUBG: BATTLEGROUNDS.
+Zdarzenie  	              Automatyczny zapis
+
+Zabójstwo przeciwnika	            ✅
+Powalenie przeciwnika             ✅
+Śmierć gracza	                    ✅
+Powalenie gracza	                 ✅
+Wygrana – Chicken Dinner	         ✅
+
+Każde zdarzenie można niezależnie włączyć lub wyłączyć oraz określić czas nagrywania przed jego wystąpieniem i po nim.
+
+Aplikacja analizuje przechwytywany obraz, nie ingeruje w pamięć gry i nie wymaga dostępu do jej API. Skuteczność rozpoznawania zależy od czytelności komunikatów ekranowych.
+🔊 Obsługa dźwięku
+- Nagrywanie wielu niezależnych ścieżek dźwiękowych.
+- Oddzielne nagrywanie gry, mikrofonu i Discorda przy odpowiedniej konfiguracji urządzeń audio.
+- Integracja z VAR Mixer i obsługa miksu B3.
+- Możliwość wyboru sygnału przed lub po regulacji głośności.
+- Regulacja poziomu poszczególnych ścieżek podczas eksportowania klipów.
+🎥 Obsługiwane kodery obrazu
+VAR Clips automatycznie wykrywa dostępne kodery i sprawdza ich działanie podczas uruchamiania.
+Dostępność poszczególnych koderów zależy od posiadanego sprzętu i zainstalowanych sterowników.
+
+Użytkownik może samodzielnie ustawić rozdzielczość, liczbę klatek na sekundę, bitrate oraz profil jakości nagrania.
+✂️ Wbudowany edytor klipów
+- Biblioteka nagrań z widokiem szczegółowym i miniaturami.
+- Odtwarzanie nagrań bezpośrednio w aplikacji.
+- Zaznaczanie fragmentów myszką na osi czasu.
+- Przycinanie początku i końca nagrania.
+- Wycinanie dowolnych fragmentów ze środka klipu.
+- Automatyczne łączenie pozostałych fragmentów.
+- Eksport do formatu MP4.
+- Eksport z ograniczeniem rozmiaru pliku, ułatwiający udostępnianie materiałów na Discordzie.
+
+**Wymagania systemowe**
+- System operacyjny	Windows 11 64-bit
+- Środowisko uruchomieniowe	Microsoft .NET Desktop Runtime 8 x64
+- Obsługa multimediów	FFmpeg z obsługą gfxcapture
+- Karta graficzna	AMD, NVIDIA lub Intel z obsługiwanym koderem sprzętowym, opcjonalnie kodowanie CPU
+- Pamięć RAM	Zależnie od ustawionej jakości i długości bufora
+- Miejsce na dysku	Zależnie od liczby i jakości nagrań
+- Automatyczne wykrywanie zdarzeń	Systemowy składnik Windows OCR wraz z odpowiednim pakietem językowym i .NET Framework
+- Internet	Wymagany do pobrania brakujących składników
+
+**Wymagane oprogramowanie**
+- Microsoft .NET Desktop Runtime 8 x64 .NET
+- FFmpeg – wersja Full Build CODEX FFMPEG @ gyan.dev
+
+VAR Clips automatycznie sprawdza obecność i kompatybilność FFmpeg. Jeżeli odpowiednia wersja nie jest dostępna, program wyświetli okno umożliwiające jej pobranie i instalację.
 
 ## Zmiany w wersji 0.2.8
 
