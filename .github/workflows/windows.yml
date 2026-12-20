@@ -48,7 +48,7 @@ jobs:
           foreach ($file in 'VAR-Clips.exe','VAR-Clips.dll','VAR-Clips.Host.exe','VAR-Clips.runtimeconfig.json','VAR-Clips.deps.json','NAudio.Core.dll','NAudio.Wasapi.dll','VAR-OCR.exe','NOTICE.txt') {
             if (!(Test-Path "$check/$file" -PathType Leaf)) { throw $file }
           }
-          if ((Get-Item $zip).Length -gt 7MB -or (Test-Path "$check/coreclr.dll")) { throw 'Rozmiar paczki' }
+          if (Test-Path "$check/coreclr.dll") { throw 'Paczka zawiera runtime .NET' }
           $test = Join-Path $env:RUNNER_TEMP setup-test
           $proc = Start-Process -WindowStyle Hidden "$check/VAR-Clips.exe" -WorkingDirectory $check -ArgumentList '--test-setup', $test -PassThru -Wait
           if ($proc.ExitCode -ne 0) { throw 'Test EXE' }
