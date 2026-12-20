@@ -1,0 +1,59 @@
+name: Windows x64
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-main
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'wujeksamozuo86/VAR-Clips'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Zbuduj i sprawdź paczkę
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP app
+          $check = Join-Path $env:RUNNER_TEMP check
+          $project = 'Clips.csproj'
+          $version = ([xml](Get-Content $project -Raw)).Project.PropertyGroup.Version
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Version' }
+          dotnet publish $project -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o $out
+          if ($LASTEXITCODE) { throw 'publish' }
+          $fx = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
+          $winmd = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\UnionMetadata\10.*\Windows.winmd" | Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$winmd) { throw 'Windows SDK' }
+          & "$fx\csc.exe" /nologo /target:exe /optimize+ "/out:$out\VAR-OCR.exe" "/r:$fx\System.Runtime.dll" "/r:$fx\System.Runtime.InteropServices.WindowsRuntime.dll" "/r:$fx\System.Runtime.WindowsRuntime.dll" "/r:$($winmd.FullName)" /r:System.Drawing.dll Ocr\Ocr.cs
+          if ($LASTEXITCODE) { throw 'OCR' }
+          $zip = 'VAR-Clips-win-x64.zip'
+          [IO.Compression.ZipFile]::CreateFromDirectory($out, (Join-Path $PWD $zip))
+          Expand-Archive $zip $check
+          foreach ($file in 'VAR-Clips.exe','VAR-Clips.dll','coreclr.dll','hostfxr.dll','PresentationFramework.dll','NAudio.Core.dll','NAudio.Wasapi.dll','VAR-OCR.exe','NOTICE.txt') {
+            if (!(Test-Path "$check/$file" -PathType Leaf)) { throw $file }
+          }
+          $test = Join-Path $env:RUNNER_TEMP setup-test
+          $proc = Start-Process "$check/VAR-Clips.exe" -WorkingDirectory $check -ArgumentList '--test-setup', $test -PassThru -Wait
+          if ($proc.ExitCode -ne 0) { throw 'Test EXE' }
+          if (!(Test-Path $test) -or (Test-Path "$test/err")) { throw "Setup" }
+          "$((Get-FileHash $zip).Hash)  $zip" | Set-Content "$zip.sha256" -Encoding ascii
+          "VERSION=$version" >> $env:GITHUB_ENV
+      - name: Opublikuj ZIP
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v$env:VERSION-build.$env:GITHUB_RUN_NUMBER.$env:GITHUB_RUN_ATTEMPT"
+          gh release create $tag VAR-Clips-win-x64.zip VAR-Clips-win-x64.zip.sha256 --target $env:GITHUB_SHA --latest --title "VAR-Clips $env:VERSION (Windows x64)" --notes "Pobierz VAR-Clips-win-x64.zip, rozpakuj całość i uruchom VAR-Clips.exe. W razie potrzeby kliknij Pobierz, aby zainstalować FFmpeg."
