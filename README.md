@@ -2,9 +2,9 @@
 
 **[Pobierz VAR-Clips dla Windows x64 (ZIP)](https://github.com/wujeksamozuo86/VAR-Clips/releases/latest/download/VAR-Clips-win-x64.zip)**
 
-Rozpakuj cały folder i uruchom **VAR-Clips.exe**. Paczka zawiera środowisko .NET 8. Jeśli brakuje FFmpeg, kliknij **Pobierz** w aplikacji. Pierwsze pobranie wymaga internetu. Do OCR potrzebny jest systemowy język rozpoznawania tekstu. Opcja „Code → Download ZIP” pobiera źródła.
+Rozpakuj cały folder i uruchom **VAR-Clips.exe**. Jeśli brakuje .NET 8 Desktop x64, program pobierze je bezpośrednio z Microsoftu (około 67 MB). Jeśli brakuje FFmpeg, kliknij **Pobierz** w aplikacji. Pierwsze pobranie wymaga internetu. Do OCR potrzebny jest systemowy język rozpoznawania tekstu. Opcja „Code → Download ZIP” pobiera źródła.
 
-**Nagrywanie gier i edycja klipów na Windows 11** · Wersja testowa 0.2.9 · Autor OkiemTestera
+**Nagrywanie gier i edycja klipów na Windows 11** · Wersja testowa 0.2.10 · Autor OkiemTestera
 
 Gdy uda Ci się ciekawa akcja, naciśnij **F12**. VAR Clips zapisze ostatnie sekundy lub minuty rozgrywki z bufora. Długość klipu wybierasz wcześniej. W PUBG możesz też włączyć automatyczny zapis po zabójstwie, powaleniu, śmierci lub wygranej.
 
@@ -18,7 +18,7 @@ Rozpakuj całą paczkę dla Windows x64 i uruchom `VAR-Clips.exe`. Przy aktualiz
 
 | Składnik | Do czego jest potrzebny |
 | --- | --- |
-| Windows 11 x64 | ZIP z Releases zawiera .NET 8. |
+| Windows 11 x64 | Wymagany systemowy .NET Framework 4.8 lub nowszy zgodny z Windows 11. Program uruchamia się z .NET 8 Desktop x64. |
 | [FFmpeg dla Windows](https://www.gyan.dev/ffmpeg/builds/#release-builds) z filtrem `gfxcapture` | Przechwytywanie obrazu, kodowanie i eksport. Jeśli program nie wykryje zgodnej wersji, kliknij **Pobierz**. VAR Clips pobierze i zainstaluje aktualne stabilne wydanie automatycznie. |
 | Windows OCR z odpowiednim pakietem językowym i systemowy .NET Framework | Automatyczne rozpoznawanie komunikatów w PUBG. Do ręcznego zapisu klipów OCR jest zbędny. |
 
@@ -80,6 +80,12 @@ Wybierz widok **Szczegóły** lub **Miniatury** i otwórz klip. Podgląd, oś cz
 
 <details>
 <summary>Historia wersji, szczegóły techniczne i testy</summary>
+
+## Zmiany w wersji 0.2.10
+
+- ZIP zawiera aplikację, program startowy, VAR-OCR i biblioteki audio. Uruchamiaj VAR-Clips.exe, również po aktualizacji. Jeśli wcześniej włączono autostart, po przeniesieniu programu wyłącz go i włącz ponownie w ustawieniach.
+- Program korzysta z zainstalowanego .NET 8 Desktop x64. Jeśli go brakuje, pobiera środowisko z Microsoftu, sprawdza sumy SHA-512 i rozpakowuje je w %LOCALAPPDATA%\VARClips\Tools\dotnet. Nie wymaga administratora ani zmian systemowego PATH.
+- FFmpeg jest pobierany po kliknięciu „Pobierz”, jeżeli brakuje zgodnej wersji. Po instalacji obu składników program działa bez internetu. Rozpoznawanie zdarzeń wymaga systemowego pakietu języka OCR. Sterowniki GPU i opcjonalne urządzenia audio pozostają po stronie Windows.
 
 ## Zmiany w wersji 0.2.9
 
@@ -148,7 +154,7 @@ W menu pod „Zdarzeniami” znajdziesz „Info”. Na stronie „O programie”
 
 ## Pliki i testowanie
 
-Kod źródłowy jest w repozytorium. Do przebudowy użyj build.cmd z .NET 8 SDK i Windows SDK. Wersję samodzielną generuje GitHub Actions.
+Kod źródłowy jest w repozytorium. Do przebudowy użyj build.cmd z .NET 8 SDK i Windows SDK. GitHub Actions buduje lekką paczkę z programem startowym.
 
 Polecenie VAR-Clips.exe --ui-suite C:\Temp\VARWidoki uruchamia test widoków z tymczasową konfiguracją. Użyj osobnego folderu na wyniki. Możesz do niego włożyć próbne pliki MP4, by sprawdzić edytor. Zrzuty wykonane w teście wykorzystują przykładowe ustawienia, niezależne od zapisanej konfiguracji.
 

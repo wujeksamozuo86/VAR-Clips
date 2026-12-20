@@ -25,11 +25,13 @@ try {
  if (!$hostTemplate) {throw 'Expected the Windows x64 .NET 8 host pack'}
  $hostModel=Join-Path $compiler.Directory.Parent.Parent.FullName 'Microsoft.NET.HostModel.dll'
  [void][Reflection.Assembly]::LoadFrom($hostModel)
- [Microsoft.NET.HostModel.AppHost.HostWriter]::CreateAppHost($hostTemplate.FullName,"$output\VAR-Clips.exe",'VAR-Clips.dll',$true,"$output\VAR-Clips.dll",$false)
+ [Microsoft.NET.HostModel.AppHost.HostWriter]::CreateAppHost($hostTemplate.FullName,"$output\VAR-Clips.Host.exe",'VAR-Clips.dll',$true,"$output\VAR-Clips.dll",$false)
+ & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /win32icon:logo.ico "/out:$output\VAR-Clips.exe" /r:System.Net.Http.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll Launcher\Launcher.cs
+ if($LASTEXITCODE){throw 'Launcher'}
  foreach($file in @('VAR-Clips.runtimeconfig.json','VAR-OCR.exe','NAudio.Core.dll','NAudio.Wasapi.dll')){
   Copy-Item -LiteralPath "$root\$file" -Destination $output -Force
  }
- foreach($item in @('logo.ico','NOTICE.txt','README.md')){
+ foreach($item in @('logo.ico','NOTICE.txt','README.md','docs')){
   Copy-Item -LiteralPath "$PSScriptRoot\$item" -Destination $output -Recurse -Force
  }
  Write-Output "$output\VAR-Clips.exe"

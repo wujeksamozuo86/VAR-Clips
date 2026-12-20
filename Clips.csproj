@@ -6,14 +6,14 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>VAR-Clips</AssemblyName>
-    <Version>0.2.9</Version>
+    <Version>0.2.10</Version>
     <ApplicationIcon>logo.ico</ApplicationIcon>
     <DefaultItemExcludes>$(DefaultItemExcludes);dist\**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Banner.png" LogicalName="VAR.Banner"/>
     <EmbeddedResource Include="logo.png" LogicalName="VAR.Mark"/>
-    <Compile Remove="Ocr\**;release\**"/>
+    <Compile Remove="Launcher\**;Ocr\**;release\**"/>
     <Content Include="README.md;logo.ico;NOTICE.txt" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
   <Choose>

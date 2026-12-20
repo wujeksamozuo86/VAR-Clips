@@ -295,7 +295,7 @@ partial class MainForm:PanelForm{
   foreach(var read in collect)read();UpdateKeys();
   if(startup!=c.Auto){
    using var r=Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
-   if(c.Auto)r.SetValue("VAR Clips",Tool.Q(Application.ExecutablePath)+" --tray");else r.DeleteValue("VAR Clips",false);
+   if(c.Auto)r.SetValue("VAR Clips",Tool.Q(Path.Combine(AppContext.BaseDirectory,"VAR-Clips.exe"))+" --tray");else r.DeleteValue("VAR Clips",false);
   }
   c.Save();activeCodec=codecs[codec.SelectedIndex];codecChosen=false;retry=DateTime.MinValue;
   }catch{var backup=JsonSerializer.Deserialize<Config>(previous);for(int i=0;i<5;i++){c.Rules[i].Before=backup.Rules[i].Before;c.Rules[i].After=backup.Rules[i].After;c.Rules[i].On=backup.Rules[i].On;}backup.Rules=c.Rules;c=backup;UpdateKeys();throw;}
