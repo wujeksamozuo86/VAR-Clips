@@ -1,5 +1,9 @@
 # VAR Clips
 
+**[Pobierz VAR-Clips dla Windows x64 (ZIP)](https://github.com/wujeksamozuo86/VAR-Clips/releases/latest/download/VAR-Clips-win-x64.zip)**
+
+Rozpakuj cały folder i uruchom **VAR-Clips.exe**. Paczka zawiera środowisko .NET 8. Jeśli brakuje FFmpeg, kliknij **Pobierz** w aplikacji. Pierwsze pobranie wymaga internetu. Do OCR potrzebny jest systemowy język rozpoznawania tekstu. Opcja „Code → Download ZIP” pobiera źródła.
+
 **Nagrywanie gier i edycja klipów na Windows 11** · Wersja testowa 0.2.9 · Autor OkiemTestera
 
 Gdy uda Ci się ciekawa akcja, naciśnij **F12**. VAR Clips zapisze ostatnie sekundy lub minuty rozgrywki z bufora. Długość klipu wybierasz wcześniej. W PUBG możesz też włączyć automatyczny zapis po zabójstwie, powaleniu, śmierci lub wygranej.
@@ -14,7 +18,7 @@ Rozpakuj całą paczkę dla Windows x64 i uruchom `VAR-Clips.exe`. Przy aktualiz
 
 | Składnik | Do czego jest potrzebny |
 | --- | --- |
-| Windows 11 x64 i [.NET Desktop Runtime 8 x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) | Uruchomienie aplikacji. Na stronie Microsoftu wybierz **.NET Desktop Runtime** dla Windows x64. |
+| Windows 11 x64 | ZIP z Releases zawiera .NET 8. |
 | [FFmpeg dla Windows](https://www.gyan.dev/ffmpeg/builds/#release-builds) z filtrem `gfxcapture` | Przechwytywanie obrazu, kodowanie i eksport. Jeśli program nie wykryje zgodnej wersji, kliknij **Pobierz**. VAR Clips pobierze i zainstaluje aktualne stabilne wydanie automatycznie. |
 | Windows OCR z odpowiednim pakietem językowym i systemowy .NET Framework | Automatyczne rozpoznawanie komunikatów w PUBG. Do ręcznego zapisu klipów OCR jest zbędny. |
 
@@ -144,7 +148,7 @@ W menu pod „Zdarzeniami” znajdziesz „Info”. Na stronie „O programie”
 
 ## Pliki i testowanie
 
-Kod znajduje się w podfolderze Source. W pełnej paczce można przebudować aplikację bez pobierania zależności, używając w PowerShell skryptu .\Source\rebuild.ps1 -SdkRoot "C:\Program Files\dotnet" z odpowiednią ścieżką do .NET SDK 8 dla Windows. Wynik znajdziesz w Source\dist. Ta metoda korzysta z dołączonego programu VAR-OCR.exe w wersji z tej paczki. Skrypt build.cmd służy do pełnej przebudowy z OCR i wymaga dodatkowo SDK Windows.
+Kod źródłowy jest w repozytorium. Do przebudowy użyj build.cmd z .NET 8 SDK i Windows SDK. Wersję samodzielną generuje GitHub Actions.
 
 Polecenie VAR-Clips.exe --ui-suite C:\Temp\VARWidoki uruchamia test widoków z tymczasową konfiguracją. Użyj osobnego folderu na wyniki. Możesz do niego włożyć próbne pliki MP4, by sprawdzić edytor. Zrzuty wykonane w teście wykorzystują przykładowe ustawienia, niezależne od zapisanej konfiguracji.
 
@@ -178,7 +182,7 @@ Do testów offline użyj VAR-Clips.exe --check-hud "katalog z plikami JPG o szer
 ## Uruchomienie
 
 1. Rozpakuj cały ZIP w stałym folderze. Uruchom VAR-Clips.exe. Plik jest niepodpisany. Nie wymaga instalacji sterownika, OBS, certyfikatu użytkownika ani uprawnień administratora. Windows może pokazać ostrzeżenie o nieznanym wydawcy.
-2. Wymagania to .NET Desktop Runtime 8 x64, Windows 11 oraz ffmpeg.exe z filtrem gfxcapture i opcją hwnd. Na komputerze docelowym wykryto .NET 8.0.31 i FFmpeg 9.0.1 full. FFmpeg może być dostępny w PATH lub obok VAR-Clips.exe. Do OCR potrzebne są systemowy .NET Framework i zainstalowany język OCR.
+2. Wymagany jest Windows 11 x64 i FFmpeg z filtrem gfxcapture. W razie potrzeby kliknij „Pobierz”. OCR korzysta z systemowego .NET Framework i zainstalowanego języka OCR.
 3. Najlepiej skonfiguruj audio przed uruchomieniem gry. W zakładce Dźwięk wybierz źródła i włącz Zapis. Domyślnie dźwięk jest wyłączony. Zastosuj ustawienia. Jeśli gra już działa, zatrzymaj najpierw bufor, potem włącz ponownie „Czekaj na grę”.
 4. Domyślnie aplikacja uruchamia się ręcznie i czeka na okno TslGame.exe. Dodaj inne pliki EXE w zakładce Ustawienia. „Uruchom przy logowaniu” jest opcjonalne, zapisuje wpis VAR Clips w HKCU\Software\Microsoft\Windows\CurrentVersion\Run i startuje do zasobnika. Wyłącz opcję przed przeniesieniem programu. Zamknięcie okna kończy pracę. Minimalizacja chowa aplikację do zasobnika.
 5. Przy starcie Windows aplikacja nie uruchamia pulpitu ani dowolnego okna. Automatyczny start dotyczy tylko rozpoznanego okna programu z listy. Wybór pojedynczego okna lub monitora wymaga ręcznego uruchomienia bufora. Lista innych gier jest konfigurowana przez użytkownika.
