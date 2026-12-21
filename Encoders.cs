@@ -6,10 +6,10 @@ static class VideoEncoders {
  public static readonly string[] Candidates=Families.SelectMany(f=>Formats.Select(k=>k+"_"+f)).Append(Cpu).ToArray();
  public static string Format(string id)=>id?.Split('_')[0] switch{"hevc"=>"HEVC","av1"=>"AV1","h264" or Cpu=>"H.264",_=>"…"};
  public static string Label(string id)=>(id.Split('_').Last() switch{"amf"=>"AMD AMF","nvenc"=>"NVIDIA NVENC","qsv"=>"Intel Quick Sync",_=>"CPU"})+"   /   "+Format(id);
- public static string Args(string id,int fps,int rate){
+ public static string Args(string id,int fps,int rate,int preset=3){
   if(!Candidates.Contains(id))throw new Exception("Nieznany koder obrazu");
   string options=id.Split('_').Last() switch{
-   "amf"=>"-quality speed","nvenc"=>"-preset p3 -tune ll -rc-lookahead 0",
+   "amf"=>"-quality speed","nvenc"=>$"-preset p{Math.Clamp(preset,1,7)} -tune ll -rc-lookahead 0",
    "qsv"=>"-preset veryfast -async_depth 1",_=>"-preset ultrafast -sc_threshold 0"};
   return $"-c:v {id} {options} -b:v {rate}M -g {fps} -bf 0 -force_key_frames "+Tool.Q("expr:gte(t,n_forced*1)");
  }

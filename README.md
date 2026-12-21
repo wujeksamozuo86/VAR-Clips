@@ -4,7 +4,7 @@
 
 Rozpakuj cały folder i uruchom **VAR-Clips.exe**. Jeśli brakuje .NET 8 Desktop x64, program pobierze je bezpośrednio z Microsoftu (około 67 MB). Jeśli brakuje FFmpeg, kliknij **Pobierz** w aplikacji. Pierwsze pobranie wymaga internetu. Do OCR potrzebny jest systemowy język rozpoznawania tekstu. Opcja „Code → Download ZIP” pobiera źródła.
 
-**Nagrywanie gier i edycja klipów na Windows 11** · Wersja testowa 0.2.10 · Autor OkiemTestera
+**Nagrywanie gier i edycja klipów na Windows 11** · Wersja testowa 0.2.11 · Autor OkiemTestera
 
 Gdy uda Ci się ciekawa akcja, naciśnij **F12**. VAR Clips zapisze ostatnie sekundy lub minuty rozgrywki z bufora. Długość klipu wybierasz wcześniej. W PUBG możesz też włączyć automatyczny zapis po zabójstwie, powaleniu, śmierci lub wygranej.
 
@@ -26,7 +26,7 @@ VAR Clips działa lokalnie, bez OBS, Overwolfa i konta w serwisie. Internet jest
 
 ## Ustawienia
 
-Wybierz grę z listy, okno lub monitor. Aby bufor uruchamiał się dopiero po wykryciu gry, dodaj jej plik EXE i włącz **Czekaj na grę**. Możesz też włączyć start programu przy logowaniu do Windows. Wskaż folder klipów, wybierz RAM lub dysk dla bufora i kliknij **Zastosuj**.
+Wybierz **Gra**, okno lub monitor. W trybie gry włącz **Czekaj na grę**. Lista EXE ma pierwszeństwo. **Rozpoznawaj gry** dodatkowo sprawdza grę na pierwszym planie na podstawie znanych nazw EXE i wybranych instalacji Unity i Unreal w katalogach Steam, Epic Games oraz Xbox. Przy nierozpoznanej grze użyj **Dodaj grę**. Wyłącz rozpoznawanie, jeśli bufor ma ruszać wyłącznie dla Twojej listy. Możesz też włączyć start programu przy logowaniu do Windows. Wskaż folder klipów, wybierz RAM lub dysk dla bufora i kliknij **Zastosuj**.
 
 | Domyślny skrót | Działanie |
 | --- | --- |
@@ -34,13 +34,21 @@ Wybierz grę z listy, okno lub monitor. Aby bufor uruchamiał się dopiero po wy
 | **Ctrl + F10** | Uruchamia lub zatrzymuje bufor. |
 | **Ctrl + F11** | Rozpoczyna lub kończy pełne nagranie **REC**. |
 
-Skróty można zmienić. Przy zapisie klipu w lewym górnym rogu pojawia się powiadomienie. Program nie usuwa automatycznie zapisanych nagrań.
+Kliknij pole skrótu i naciśnij kombinację, np. **Ctrl+T**. Trzy skróty muszą być różne.
+
+**Foldery gier** grupują nowe nagrania i klipy w podfolderach według gry lub nazwy EXE. Pulpit ma własny folder. Biblioteka pokazuje też dotychczasowe pliki w folderze głównym.
+
+**Ustawienia domyślne** przywracają opcje bieżącej zakładki. W Bibliotece wraca widok miniatur. **Eksportuj zapisane** tworzy JSON z ostatnio zatwierdzonymi ustawieniami, w tym lokalnymi ścieżkami i identyfikatorami urządzeń. Po użyciu **Importuj** sprawdź foldery, autostart, koder i źródła dźwięku, a następnie kliknij **Zastosuj**. Bieżące okno lub monitor wybierz ponownie.
+
+Przy zapisie klipu w lewym górnym rogu pojawia się powiadomienie. Program nie usuwa automatycznie zapisanych nagrań.
 
 ![Ustawienia źródła, listy gier, folderu klipów, długości bufora i skrótów globalnych](docs/screenshots/ustawienia.webp)
 
 ## Obraz
 
 Przy starcie program sprawdza kodery **AMD AMF, NVIDIA NVENC, Intel Quick Sync** oraz **CPU H.264**. Dostępność H.264, HEVC i AV1 zależy od sprzętu i sterowników. Możesz wybrać profil jakości albo ustawić rozdzielczość, FPS i przepływność samodzielnie.
+
+Lista rozdzielczości obejmuje HD, Full HD, QHD, formaty panoramiczne i 4K UHD. Dla NVENC dostępne są presety od P1 do P7. Domyślne P3 zachowuje dotychczasowe ustawienie. Wyższe wartości mogą bardziej obciążyć kartę.
 
 Przy 30 Mb/s dwie minuty samego obrazu zajmują około **450 MB**. Zostaw dodatkowe miejsce na dźwięk, dłuższe reguły zdarzeń i pliki tymczasowe.
 
@@ -49,6 +57,10 @@ Przy 30 Mb/s dwie minuty samego obrazu zajmują około **450 MB**. Zostaw dodatk
 ![Własny profil obrazu z koderem AMD AMF H.264, rozdzielczością 1920 × 1080, 60 FPS i 30 Mb/s](docs/screenshots/obraz.webp)
 
 ## Dźwięk
+
+Na widocznej karcie **Nagrywanie** mierniki włączonych ścieżek działają przed startem bufora. Podgląd odczytuje sygnał, w tym wybrany mikrofon, bez zapisywania nagrania. Po ukryciu okna lub zmianie karty podgląd bez bufora się wyłącza.
+
+Aby nagrać np. Spotify, VLC lub przeglądarkę, uruchom aplikację, kliknij **Odśwież źródła**, wybierz **Aplikacja • nazwa.exe** i włącz **Zapis**. Przechwytywanie obejmuje proces i jego procesy potomne, więc może obejmować kilka kart przeglądarki. Przy wielu instancjach wybór procesu może być niejednoznaczny. Zamknięta aplikacja daje ciszę. Dla źródła aplikacji użyj ręcznego miksu, jeśli VAR Mixer nie ma odpowiadającej trasy B3. Zapis całego urządzenia i aplikacji z tego urządzenia w jednym miksie może podwoić dźwięk.
 
 Aby później osobno regulować głośność gry, Discorda i mikrofonu, przypisz im różne urządzenia audio i włącz **Zapis** przy każdej ścieżce. Na przykładzie poniżej gra i Discord korzystają z dwóch wirtualnych wyjść, a mikrofon z osobnego wejścia.
 
@@ -61,6 +73,8 @@ Pierwsza ścieżka w pliku to miks. Przełącznik **Miks** decyduje, które źr�
 Wybierz okno gry `TslGame.exe`, otwórz **Zdarzenia** i włącz **OCR**. Dla każdej akcji ustaw osobno czas przed zdarzeniem i po nim. Przykładowo 30 sekund przed zabójstwem i 10 sekund po nim daje 40-sekundowy klip.
 
 Możesz niezależnie włączyć **zabójstwo, powalenie przeciwnika, własną śmierć, własne powalenie i wygraną**. Każde wykryte zdarzenie otrzymuje osobny klip, nawet gdy nagrania częściowo się pokrywają.
+
+Dla **Custom, IBR i Arcade** możesz wyłączyć automatyczne klipy niezależnie od nagrań ręcznych. **Auto • OCR** szuka nazwy trybu na obrazie i pamięta ostatni odczyt w sesji. Na początku przyjmuje Standard. Jeśli nazwy nie widać lub zmieniasz tryb bez powrotu do menu, przed uruchomieniem bufora wskaż tryb ręcznie.
 
 Program odczytuje komunikaty z obrazu gry bez dostępu do jej pamięci ani API. Próbuje pomijać akcje obserwowanych graczy i powtórzenia tej samej informacji. Krótko widoczne lub nieczytelne komunikaty mogą zostać pominięte.
 
@@ -80,6 +94,10 @@ Wybierz widok **Szczegóły** lub **Miniatury** i otwórz klip. Podgląd, oś cz
 
 <details>
 <summary>Historia wersji, szczegóły techniczne i testy</summary>
+
+## Zmiany w wersji 0.2.11
+
+- Podgląd dźwięku, źródła aplikacji, wykrywanie skrótów i gier, foldery gier, filtry trybów PUBG, lista rozdzielczości, presety NVENC oraz reset i przenoszenie ustawień.
 
 ## Zmiany w wersji 0.2.10
 

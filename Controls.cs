@@ -61,7 +61,40 @@ class Shortcut{
  readonly Keys k;bool held;
  [DllImport("user32.dll")]static extern short GetAsyncKeyState(int vk);
  static bool Down(Keys key)=>GetAsyncKeyState((int)key)<0;
- public Shortcut(string s){k=(Keys)new KeysConverter().ConvertFromInvariantString(s);if((k&Keys.KeyCode)==0)throw new Exception("Brakuje klawisza");}
+ public Shortcut(string s){k=Parse(s);}
+ public static bool Modifier(Keys key)=>key is Keys.ControlKey or Keys.Menu or Keys.ShiftKey or Keys.LWin or Keys.RWin or Keys.LControlKey or Keys.RControlKey or Keys.LMenu or Keys.RMenu or Keys.LShiftKey or Keys.RShiftKey;
+ public static Keys Parse(string text){
+  Keys result=Keys.None;
+  foreach(string part in (text??"").Split('+',StringSplitOptions.TrimEntries)){
+   switch(part.ToUpperInvariant()){
+    case "CTRL":case "CONTROL":result|=Keys.Control;break;
+    case "SHIFT":result|=Keys.Shift;break;
+    case "ALT":result|=Keys.Alt;break;
+    default:
+     var name=part.Length==1&&char.IsDigit(part[0])?"D"+part:part;
+     if((result&Keys.KeyCode)!=0||!Enum.TryParse<Keys>(name,true,out var key)||!Enum.IsDefined(key)||(int)key is <8 or >254||Modifier(key))
+      throw new Exception("Niepoprawny skrót. Naciśnij np. Ctrl+T lub F12.");
+     result|=key;break;
+   }
+  }
+  if((result&Keys.KeyCode)==0)throw new Exception("Dodaj klawisz do skrótu.");
+  return result;
+ }
+ public static string Format(Keys data){
+  var key=data&Keys.KeyCode;
+  string name=(int)key is >=48 and <=57?((int)key-48).ToString():key.ToString();
+  return (data.HasFlag(Keys.Control)?"Ctrl+":"")+(data.HasFlag(Keys.Alt)?"Alt+":"")+(data.HasFlag(Keys.Shift)?"Shift+":"")+name;
+ }
+ public static void Bind(TextBox box){
+  box.ReadOnly=true;box.ShortcutsEnabled=false;
+  box.PreviewKeyDown+=(_,e)=>{if(e.KeyCode!=Keys.Tab)e.IsInputKey=true;};
+  box.KeyDown+=(_,e)=>{
+   e.SuppressKeyPress=true;
+   if(Modifier(e.KeyCode))return;
+   try{box.Text=Format(Parse(Format(e.KeyData)));box.SelectAll();}
+   catch(Exception ex){PanelForm.Warn(ex.Message);}
+  };
+ }
  public bool Hit(){
   bool b=Down(k&Keys.KeyCode)&&Down(Keys.ControlKey)==k.HasFlag(Keys.Control)&&Down(Keys.ShiftKey)==k.HasFlag(Keys.Shift)&&Down(Keys.Menu)==k.HasFlag(Keys.Alt);
   bool now=b&&!held;held=b;return now;

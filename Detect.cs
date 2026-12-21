@@ -28,7 +28,7 @@ class Detect{
    first=now;return ok;
   }
  }
- public static async Task Watch(string folder,Action<int,string> hit,Action<string> state,CancellationToken cancel,HudFeed feed=null){
+ public static async Task Watch(string folder,Action<int,string> hit,Action<string> state,CancellationToken cancel,HudFeed feed=null,MatchFilter filter=null){
   try{
     using var p=Process.Start(Tool.Cmd(Path.Combine(AppContext.BaseDirectory,"VAR-OCR.exe"),feed==null?Tool.Q(Path.Combine(folder,"ocr.jpg")):"--stream"));
     using var source=CancellationTokenSource.CreateLinkedTokenSource(cancel);
@@ -41,6 +41,10 @@ class Detect{
     while(await p.StandardOutput.ReadLineAsync(cancel) is string s){
      if(s=="READY"){state("OCR gotowy");continue;}
      string text=Encoding.UTF8.GetString(Convert.FromBase64String(s));frames++;
+     if(filter!=null&&!filter.Accept(text)){
+      if(frames%8==1)state("OCR • "+filter.Label+" • zapis wyłączony");
+      continue;
+     }
      // Avoid triggering on a single missing overlay during a spectator switch.
      long now=Environment.TickCount64;
      if(text=="VAR_SPECTATOR"){
@@ -55,7 +59,7 @@ class Detect{
      }
      bool confirmed=deaths.Confirm(text.Split('\n').Any(l=>Match(l)==2),now);
      foreach(var item in history.Frame(text,now,confirmed)){events++;hit(item.kind,item.name);}
-     if(frames%8==1)state($"OCR • klatki {frames} • zdarzenia {events}");
+     if(frames%8==1)state($"OCR • {(filter==null?"":filter.Label+" • ")}klatki {frames} • zdarzenia {events}");
     }
     if(!cancel.IsCancellationRequested){
      string detail=(await err).Trim();

@@ -143,6 +143,17 @@ static class Test{
  }
  static void CheckSetup(string dir,bool live){
   Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);Application.EnableVisualStyles();
+  if(Shortcut.Format(Shortcut.Parse("CTRL + T"))!="Ctrl+T"||Shortcut.Format(Shortcut.Parse("Alt+Shift+F11"))!="Alt+Shift+F11")throw new Exception("Skróty");
+  try{Shortcut.Parse("Ctrl");throw new InvalidOperationException("Sam Ctrl");}catch(Exception ex)when(ex.Message.Contains("Dodaj")){}
+  var sample=new Config{Folder=Path.GetFullPath(dir),Key="CTRL + T",Modes=new[]{true,false,true,false},NvPreset=6};
+  var imported=MainForm.ParseSettings(JsonSerializer.Serialize(sample));
+  var modeFilter=new MatchFilter(imported);
+  if(imported.Key!="Ctrl+T"||!imported.GroupGames||Games.Folder("tslgame.exe")!="PUBG"||
+   !VideoEncoders.Args("hevc_nvenc",60,20,imported.NvPreset).Contains("-preset p6")||
+   modeFilter.Accept("CUSTOM MATCH")||modeFilter.Accept("Gracz Ty")||!modeFilter.Accept("IBR")||
+   !modeFilter.Accept("ARCADE")||!modeFilter.Accept("NORMAL MATCH")||modeFilter.Accept("ARCADE"))throw new Exception("Konfiguracja lub tryb");
+  imported.PubgMode=2;
+  if(new MatchFilter(imported).Accept("IBR"))throw new Exception("Ręczny tryb");
   if(FFmpegSetup.Compatible("gfxcapture AVOptions:\n monitor_idx <int>\n max_framerate <video_rate>\n resize_mode <int>\n scale_aspect 2")||Task.Run(()=>FFmpegSetup.Find(Array.Empty<string>())).GetAwaiter().GetResult().present)throw new Exception("Test FFmpeg");
   string folder=Path.Combine(dir,"isolated-"+Guid.NewGuid().ToString("N"));
   string path=Path.Combine(folder,"ffmpeg.exe");
@@ -194,6 +205,19 @@ static class Test{
   File.WriteAllText(Path.Combine(dir,"setup-ok"),live?path:"OK");
  }
  [STAThread]static void Main(string[] args){
+  if(args.Length==2&&args[0]=="--test-loopback"){
+   try{
+    using var player=new NAudio.Wave.WasapiOut();
+    var silence=new NAudio.Wave.BufferedWaveProvider(AppCapture.Format);
+    player.Init(silence);player.Play();
+    using var received=new ManualResetEventSlim();
+    using var client=new AppCapture("app:"+Process.GetCurrentProcess().ProcessName+".exe",(_,data)=>{if(data.BytesRecorded>0)received.Set();},s=>File.WriteAllText(Path.Combine(args[1],"err"),s));
+    if(!received.Wait(7000))File.AppendAllText(Path.Combine(args[1],"err")," no packets");
+    else File.WriteAllText(Path.Combine(args[1],"received"),"OK");
+   }catch(Exception e){File.WriteAllText(Path.Combine(args[1],"err"),e.ToString());}
+   if(File.Exists(Path.Combine(args[1],"err")))Environment.ExitCode=1;
+   return;
+  }
   if(args.Length==2&&args[0]=="--test-history"){
    var result=new List<string>();
    foreach(string path in Directory.GetFiles(args[1],"*.frames")){
@@ -294,7 +318,16 @@ partial class MainForm{
    Shot("page"+i);
   }
   ShowPage(0);
-  ShowPage(5);type.SelectedIndex=2;Pump(100);if(windows.Items.Count==0)throw new Exception("Monitor");type.SelectedIndex=0;
+  ShowPage(5);
+  var fields=pages[5].Controls.OfType<Pad>().SelectMany(p=>p.Controls.OfType<TextBox>()).Where(b=>b.ReadOnly).ToArray();
+  if(fields.Length!=3)throw new Exception("Pola skrótów");
+  var down=typeof(Control).GetMethod("OnKeyDown",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
+  down.Invoke(fields[0],new object[]{new KeyEventArgs(Keys.Control|Keys.T)});
+  if(fields[0].Text!="Ctrl+T")throw new Exception("Przechwycenie Ctrl+T");
+  ResetTab();
+  if(fields[0].Text!="F12")throw new Exception("Reset skrótu");
+  foreach(int tab in new[]{5,1,2,3})loadTab[tab](c);
+  type.SelectedIndex=2;Pump(100);if(windows.Items.Count==0)throw new Exception("Monitor");type.SelectedIndex=0;
   ShowPage(0);
   var sample=new Config{Width=640,Height=360,FPS=30,Codec="libx264",Folder=dir,Cache=dir,Length=3,Rate=2,Detector=0};
   using(var simulated=new Capture(sample,false,(_,_)=>{})){

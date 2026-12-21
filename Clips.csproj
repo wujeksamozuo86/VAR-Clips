@@ -6,7 +6,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>VAR-Clips</AssemblyName>
-    <Version>0.2.10</Version>
+    <Version>0.2.11</Version>
     <ApplicationIcon>logo.ico</ApplicationIcon>
     <DefaultItemExcludes>$(DefaultItemExcludes);dist\**</DefaultItemExcludes>
   </PropertyGroup>

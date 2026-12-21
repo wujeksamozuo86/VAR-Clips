@@ -59,7 +59,7 @@ sealed class Playout {
  }
 }
 sealed class Tap:IDisposable{
- readonly WasapiCapture cap;readonly BufferedWaveProvider buffer;readonly Track track;readonly ISampleProvider provider;
+ readonly AppCapture app;readonly WasapiCapture cap;readonly BufferedWaveProvider buffer;readonly Track track;readonly ISampleProvider provider;
  public readonly Playout play; public string Label=>track.Name; readonly MMDevice endpoint;readonly float[] temp=new float[960];public volatile string Fault;
  readonly object init=new();
  long origin; bool first=true;
@@ -88,13 +88,15 @@ sealed class Tap:IDisposable{
   }
  }
  public Tap(Track t,MMDevice d){
-  endpoint=d;track=t;cap=d.DataFlow==DataFlow.Render?new WasapiLoopbackCapture(d):new WasapiCapture(d);
-  buffer=new(cap.WaveFormat){BufferDuration=TimeSpan.FromSeconds(4),DiscardOnBufferOverflow=true};
+  endpoint=d;track=t;cap=d==null?null:d.DataFlow==DataFlow.Render?new WasapiLoopbackCapture(d):new WasapiCapture(d);
+  buffer=new(cap?.WaveFormat??AppCapture.Format){BufferDuration=TimeSpan.FromSeconds(4),DiscardOnBufferOverflow=true};
   var s=buffer.ToSampleProvider();
   if(s.WaveFormat.Channels==1)s=s.ToStereo();
   if(s.WaveFormat.Channels!=2)throw new Exception(t.Name+" • ustaw urządzenie mono/stereo");
   provider=s.WaveFormat.SampleRate==48000?s:new NAudio.Wave.SampleProviders.WdlResamplingSampleProvider(s,48000);
-  play=new(buffer,provider);cap.DataAvailable+=Packet;
+  play=new(buffer,provider);
+  if(d==null){app=new(t.Id,Packet,s=>Fault=s);return;}
+  cap.DataAvailable+=Packet;
   cap.RecordingStopped+=(_,e)=>Fault=e.Exception?.Message??"Utracono źródło "+t.Name;
   try{cap.StartRecording();}catch{cap.Dispose();throw;}
  }
@@ -106,7 +108,7 @@ sealed class Tap:IDisposable{
   float mix=(float)(b3?(f?.B3==true?m.Master:0):track.Mix?1:0);
   for(int j=0;j<960;j++){int pos=j/2*n+j%2;float x=temp[j]*scale;all[pos+k*2]=x;all[pos]+=x*mix;}
  }
- public void Dispose(){cap.Dispose();endpoint.Dispose();}
+ public void Dispose(){app?.Dispose();cap?.Dispose();endpoint?.Dispose();}
 }
 class Sound:IDisposable{
  readonly List<Tap> taps=new();
@@ -116,7 +118,7 @@ class Sound:IDisposable{
  public Sound(List<Track> tracks,bool b3){
   follow=b3;pipe=new(Name,PipeDirection.Out,1,PipeTransmissionMode.Byte,PipeOptions.Asynchronous|PipeOptions.CurrentUserOnly);
   using var e=new MMDeviceEnumerator();
-  try{foreach(var t in tracks)taps.Add(new(t,e.GetDevice(t.Id)));}catch{Dispose();throw;}
+  try{foreach(var t in tracks)taps.Add(new(t,AudioApps.IsApp(t.Id)?null:e.GetDevice(t.Id)));}catch{Dispose();throw;}
  }
  public volatile float[] Peaks=Array.Empty<float>();
  public volatile string Status="Audio • start";

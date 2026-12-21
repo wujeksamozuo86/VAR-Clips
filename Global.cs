@@ -13,5 +13,5 @@ global using System.Text.Json;
 global using System.Runtime.InteropServices;
 
 #if !NET8_0_OR_GREATER
-[assembly:System.Reflection.AssemblyVersion("0.2.10.0")]
+[assembly:System.Reflection.AssemblyVersion("0.2.11.0")]
 #endif

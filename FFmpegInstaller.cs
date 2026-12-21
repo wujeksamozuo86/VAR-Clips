@@ -9,7 +9,7 @@ static class FFmpegInstaller {
  public static string Folder=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VARClips","Tools","FFmpeg");
  public static async Task Install(string folder,IProgress<string> progress,CancellationToken cancel){
   using var client=new HttpClient{Timeout=TimeSpan.FromMinutes(3),MaxResponseContentBufferSize=4096};
-  client.DefaultRequestHeaders.UserAgent.ParseAdd("VAR-Clips/0.2.10");
+  client.DefaultRequestHeaders.UserAgent.ParseAdd("VAR-Clips/0.2.11");
   progress.Report("Sprawdzam najnowsze stabilne wydanie FFmpeg…");
   string sha=(await client.GetStringAsync(Archive+".sha256",cancel).ConfigureAwait(false)).Trim();
   if(!Regex.IsMatch(sha,@"\A[0-9a-fA-F]{64}\z"))throw new InvalidDataException("Brak prawidłowej sumy kontrolnej wydania.");

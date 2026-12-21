@@ -110,7 +110,7 @@ partial class MainForm{
   if(h<P(145))return;
   using var pen=new Pen(Line);g.DrawLine(pen,0,P(54),w,P(54));
   using var f=Face(9.5f,true);using var tag=Face(8,true);
-  var levels=cap?.Peaks??Array.Empty<float>();int active=0;
+  var levels=cap?.Peaks??preview.Peaks;int active=0;
   string[] glyph={"game","head","mic","audio","volume"};
   for(int i=0;i<meters.Count;i++){
    bool rec=cap==null?meters[i].rec.Checked:c.Tracks.ElementAtOrDefault(i)?.Rec==true;float peak=rec?levels.ElementAtOrDefault(active++):0;
@@ -124,7 +124,7 @@ partial class MainForm{
     using var br=new SolidBrush(color);
     g.FillRectangle(br,begin+j*span/24,y-P(5),Math.Max(1,span/24-P(2)),P(11));
    }
-   Txt(g,!rec?"WYŁ.":cap==null?"REC":peak<.0001?"–":$"{20*Math.Log10(peak):0} dB",tag,new(w-P(74),y-P(11),P(64),P(22)),rec?Amber:Muted,true);
+   Txt(g,!rec?"WYŁ.":peak<.0001?"–":$"{20*Math.Log10(peak):0} dB",tag,new(w-P(74),y-P(11),P(64),P(22)),rec?Amber:Muted,true);
   }
  }
 }

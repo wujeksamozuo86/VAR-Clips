@@ -128,7 +128,7 @@ partial class MainForm{
  async void Library(){
   int id=++libraryId;
   try{
-   var rows=Directory.Exists(c.Folder)?Directory.EnumerateFiles(c.Folder,"*.mp4").Select(p=>new FileInfo(p)).OrderByDescending(f=>f.CreationTime).ToList():new List<FileInfo>();
+   var rows=Directory.Exists(c.Folder)?Directory.EnumerateFiles(c.Folder,"*.mp4",new EnumerationOptions{RecurseSubdirectories=true,MaxRecursionDepth=1,IgnoreInaccessible=true,AttributesToSkip=FileAttributes.ReparsePoint}).Select(p=>new FileInfo(p)).OrderByDescending(f=>f.CreationTime).ToList():new List<FileInfo>();
    refreshing=true;films.BeginUpdate();
    try{
     films.Items.Clear();
@@ -161,7 +161,7 @@ partial class MainForm{
   var path=Selected();using var d=new PanelForm{Text="Zmień nazwę",ClientSize=new(550,82)};var box=Box(Path.GetFileNameWithoutExtension(path),398);
   var ok=B("Zapisz",()=>d.DialogResult=DialogResult.OK);d.AcceptButton=ok;d.Controls.Add(Row(box,ok));if(d.ShowDialog()!=DialogResult.OK)return;
   string name=box.Text.Trim();if(name==""||name.IndexOfAny(Path.GetInvalidFileNameChars())>=0)throw new Exception("Nieprawidłowa nazwa");
-  var dest=Path.Combine(c.Folder,name+".mp4");if(dest==path)return;
+  var dest=Path.Combine(Path.GetDirectoryName(path),name+".mp4");if(dest==path)return;
   UnloadClip();try{
    File.Move(path,dest);selectedFile=dest;
    if(drafts.Remove(path,out var draft))drafts[dest]=draft;

@@ -13,7 +13,7 @@ partial class MainForm:PanelForm{
  void EndWatch(){var old=Interlocked.Exchange(ref watcher,null);if(old==null)return;old.Cancel();old.Dispose();}
  readonly Glow start,save,full,apply;
  readonly CheckBox armed=Check("Czekaj na grę",true);
- readonly ComboBox type=Combo(new[]{"Gra z listy","Konkretne okno","Pulpit • monitor"},202),windows=Combo(Array.Empty<object>(),456);
+ readonly ComboBox type=Combo(new[]{"Gra","Konkretne okno","Pulpit • monitor"},202),windows=Combo(Array.Empty<object>(),456);
  readonly List<Action> collect=new();
  readonly System.Windows.Forms.Timer tick=new(){Interval=30};
  readonly NotifyIcon tray;
@@ -37,6 +37,7 @@ partial class MainForm:PanelForm{
  void ShowPage(int next){
   page=next;heading.Text=next switch{3=>"Zdarzenia w grach",InfoTab=>"O programie",_=>labels[next]};
   for(int i=0;i<pages.Length;i++){links[i].Selected=i==next;pages[i].Visible=i==next;}
+  defaults.Visible=next!=InfoTab;if(next!=0)preview.Dispose();
   apply.Visible=next!=4&&next!=InfoTab; SwitchPage(); if(next==0){hero.Invalidate();buffer.Invalidate();soundCard.Invalidate();}
  }
  protected override void OnDpiChanged(DpiChangedEventArgs e){base.OnDpiChanged(e);FitShell();}
@@ -74,6 +75,10 @@ partial class MainForm:PanelForm{
   shell.RenderArt=(g,z)=>{using var p=new Pen(Line);g.DrawLine(p,184*z,shell.Height-98*z,shell.Width,shell.Height-98*z);};
   shell.At(start,204,-65,192,50);shell.At(save,-382,-65,235,50);shell.At(full,-137,-65,117,50);
   shell.At(apply,404,-65,142,50);
+  defaults=B("Ustawienia domyślne",ResetTab,"reload");
+  shell.At(defaults,505,14,195,39);
+  shell.Arrange+=(w,h)=>shell.Place(state,705,13,w-726,42);
+  state.TextChanged+=(_,_)=>help.SetToolTip(state,state.Text);
   save.Font=Face(11,true);full.Font=Face(11,true);
   shell.At(msg,208,-97,-20,30);msg.ForeColor=Muted;msg.Font=Face(9);
   msg.TextChanged+=(_,_)=>help.SetToolTip(msg,msg.Text);
@@ -87,7 +92,7 @@ partial class MainForm:PanelForm{
   tray.DoubleClick+=(_,_)=>ShowMain();tray.ContextMenuStrip.Items.Add("Otwórz VAR Clips",null,(_,_)=>ShowMain());tray.ContextMenuStrip.Items.Add("Zakończ",null,(_,_)=>Quit());
   Shown+=async (_,_)=>{if(hidden)Hide();tick.Start();await DetectVideo();};Resize+=(_,_)=>{if(WindowState==FormWindowState.Minimized)Hide();};
   FormClosing+=(_,e)=>{if(!closing&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Quit();}};
-  FormClosed+=(_,_)=>{probing.Cancel();tick.Stop();tray.Dispose();EndWatch();cap?.Stop();};
+  FormClosed+=(_,_)=>{preview.Dispose();probing.Cancel();tick.Stop();tray.Dispose();EndWatch();cap?.Stop();};
   tick.Tick+=(_,_)=>Poll();RefreshUI();
  }
  public void Snapshot(string path){StartPosition=FormStartPosition.Manual;Location=new Point(-20000,-20000);Show();tick.Stop();Application.DoEvents();PerformLayout();using var bmp=new Bitmap(Width,Height);DrawToBitmap(bmp,new Rectangle(0,0,Width,Height));bmp.Save(path);tray.Dispose();Hide();}
@@ -107,6 +112,9 @@ partial class MainForm:PanelForm{
  }
  void Setup(){
   var pg=pages[5];var auto=Check("Uruchom przy logowaniu do Windows",c.Auto);
+  armed.Checked=c.WaitForGame;
+  var discover=Check("Rozpoznawaj gry",c.Discover);
+  var group=Check("Foldery gier",c.GroupGames);
   var names=Box(c.Games,605);var folder=Box(c.Folder,582);var cache=Box(c.Cache,582);
   var length=clipSeconds=N(c.Length,1,3600);var storage=storeMode=Combo(new[]{"RAM","Dysk"},112,c.Disk?1:0);
   var key=Box(c.Key,115);var control=Box(c.StartKey,115);var rec=Box(c.FullKey,115);
@@ -121,12 +129,12 @@ partial class MainForm:PanelForm{
   var inputs=pg.At(new Pad(true),0,0,0,236);
   inputs.At(L("Źródło i uruchamianie",12,true,Color.White),20,10,345,34);
   inputs.At(type,20,56,180,30);inputs.At(windows,212,56,-136,30);inputs.At(B("Odśwież",Fill,"reload"),-126,50,109,38);
-  inputs.At(armed,20,98,233,34);inputs.At(auto,262,98,-15,34);
+  inputs.At(armed,20,98,172,34);inputs.At(discover,195,98,202,34);inputs.At(auto,401,98,-12,34);
   inputs.At(L("Gry • EXE"),20,145,98,27);inputs.At(names,120,146,-150,28);
   inputs.At(B("Dodaj grę",()=>{using var d=new OpenFileDialog{Filter="Aplikacja|*.exe"};if(d.ShowDialog()==DialogResult.OK)names.Text=(names.Text+"; "+Path.GetFileName(d.FileName)).Trim(' ',';');},"game"),-140,139,123,37);
-  inputs.At(L("Automatycznie uruchamiaj bufor tylko dla gier z listy. Nazwy plików oddziel średnikiem.",9,false,Muted),20,183,-15,33);
+  inputs.At(L("Lista EXE ma pierwszeństwo. Rozpoznawanie obejmuje też znane gry i wybrane gry ze sklepów.",9,false,Muted),20,183,-15,33);
   var files=pg.At(new Pad(true),0,250,0,183);
-  files.At(L("Klip i bufor",12,true,Color.White),20,10,175,35);
+  files.At(group,20,10,180,35);
   files.At(L("Czas klipu (s)"),212,13,107,30);files.At(length,325,15,85,30);
   files.At(L("Pamięć"),-242,13,80,30);files.At(storage,-153,13,132,30);
   files.At(L("Folder klipów"),20,62,132,29);files.At(folder,161,65,-139,30);
@@ -136,23 +144,42 @@ partial class MainForm:PanelForm{
   void AdjustCache(){cache.Enabled=cachePick.Enabled=storage.SelectedIndex==1;}
   storage.SelectedIndexChanged+=(_,_)=>AdjustCache();AdjustCache();
   var keys=pg.At(new Pad(true),0,447,0,0);
+  keys.At(B("Eksportuj zapisane",ExportSettings),-347,3,179,34);
+  keys.At(B("Importuj",ImportSettings),-160,3,140,34);
   keys.At(L("Skróty globalne",12,true,Color.White),20,5,275,32);
   string[] hints={"Zapis klipu","Start / stop bufora","Pełne nagranie"};
   for(int j=0;j<3;j++){
-   var box=new[]{key,control,rec}[j];int x=20+j*244;
+   var box=new[]{key,control,rec}[j];int x=20+j*244;Shortcut.Bind(box);
    keys.At(L(hints[j],9,false,Muted),x,38,235,24);keys.At(box,x,64,218,26);
   }
-  keys.At(L("Wpisz kombinację, np. Ctrl+F10. Zapis klipu zawsze używa jednego skrótu i jednej długości.",9,false,Muted),20,96,-16,26);
+  keys.At(L("Kliknij pole i naciśnij kombinację, np. Ctrl+T. Zatwierdź przyciskiem Zastosuj.",9,false,Muted),20,96,-16,26);
+  loadTab[5]=x=>{
+   auto.Checked=x.Auto;armed.Checked=x.WaitForGame;discover.Checked=x.Discover;group.Checked=x.GroupGames;
+   names.Text=x.Games;folder.Text=x.Folder;cache.Text=x.Cache;length.Value=x.Length;storage.SelectedIndex=x.Disk?1:0;
+   key.Text=x.Key;control.Text=x.StartKey;rec.Text=x.FullKey;type.SelectedIndex=0;
+  };
+  loadTab[0]=x=>{length.Value=x.Length;storage.SelectedIndex=x.Disk?1:0;follow.Checked=x.Follow;type.SelectedIndex=0;armed.Checked=x.WaitForGame;};
   collect.Add(()=>{
+   c.WaitForGame=armed.Checked;c.Discover=discover.Checked;c.GroupGames=group.Checked;
    c.Auto=auto.Checked;c.Games=names.Text;c.Folder=Path.GetFullPath(folder.Text);c.Cache=Path.GetFullPath(cache.Text);c.Length=(int)length.Value;c.Disk=storage.SelectedIndex==1;
    c.Key=key.Text.Trim();c.StartKey=control.Text.Trim();c.FullKey=rec.Text.Trim();
    if(c.Games.Split(';').Where(x=>x.Trim()!="").Any(x=>!x.Trim().EndsWith(".exe",StringComparison.OrdinalIgnoreCase)))throw new Exception("Wpisz nazwy plików EXE.");
    if(!Path.IsPathFullyQualified(folder.Text)||c.Disk&&!Path.IsPathFullyQualified(cache.Text))throw new Exception("Wybierz pełną ścieżkę folderu.");
   });
  }
+ readonly LevelPreview preview=new();
+ Func<Track[]> previewTracks;
  void Audio(){
   var pg=pages[1];Mixer mixer=new();List<Device> devices=new();
   try{mixer=Mixer.Read();devices=Device.List();}catch(Exception e){Message("Audio • "+e.Message);}
+  var reload=new List<Action<Track>>();
+  void RefreshSources(){
+   devices=Device.List();devices.AddRange(AudioApps.List());
+  }
+  try{devices.AddRange(AudioApps.List());}catch(Exception e){Message(e.Message);}
+  pg.At(B("Odśwież źródła",()=>{
+   RefreshSources();foreach(var read in reload)read(null);
+  },"reload"),-455,0,180,43);
   pg.At(follow,0,0,270,43);
   var tracks=pg.At(new Pad(true),0,56,0,385);
   tracks.At(L("Ścieżki nagrania",12,true,Color.White),18,10,350,34);
@@ -181,11 +208,27 @@ partial class MainForm:PanelForm{
    void AdjustMix(object sender,EventArgs args)=>mix.Enabled=!follow.Checked&&rec.Checked;
    rec.CheckedChanged+=AdjustMix;
    follow.CheckedChanged+=AdjustMix;AdjustMix(null,null);
+   string original=names[i];
+   reload.Add(value=>{
+    string id=value?.Id??((Device)pick.SelectedItem).Id;
+    if(value!=null){
+     if(value.Name==""&&id=="")value=new Track{Name=original};
+     name.Text=value.Name;rec.Checked=value.Rec;post.SelectedIndex=value.Post?1:0;mix.Checked=value.Mix;level.Value=value.Level;
+    }
+    pick.Items.Clear();pick.Items.Add(new Device("","Wybierz urządzenie"));pick.Items.AddRange(devices.ToArray());
+    if(!pick.Items.Cast<Device>().Any(d=>d.Id==id))pick.Items.Add(new Device(id,"Niedostępne • "+(AudioApps.IsApp(id)?id[4..]:name.Text)));
+    pick.SelectedIndex=pick.Items.Cast<Device>().ToList().FindIndex(d=>d.Id==id);
+   });
    meters.Add((name,rec));if(i==0)gamePicker=pick;
    all.Add(()=>new(){Name=name.Text,Id=((Device)pick.SelectedItem).Id,Rec=rec.Checked,Post=post.SelectedIndex==1,Mix=mix.Checked,Level=(int)level.Value});
   }
   pg.At(L("Włącz zapis dla każdej potrzebnej ścieżki. Pierwszą ścieżką pliku jest miks. Gdy wybierzesz B3, aplikacja pobierze przypisania z VAR Mixera. PRE pomija suwak głośności, POST uwzględnia jego położenie.",10,false,Muted),7,445,-9,66);
   var offset=N(Math.Clamp(c.AudioOffsetMs,-1000,1000),-1000,1000);
+  previewTracks=()=>all.Select(read=>read()).Where(t=>t.Rec).ToArray();
+  loadTab[1]=x=>{
+   follow.Checked=x.Follow;offset.Value=x.AudioOffsetMs;
+   for(int i=0;i<reload.Count;i++)reload[i](x.Tracks.ElementAtOrDefault(i)??new Track());
+  };
   offset.Increment=10;
   pg.At(L("Korekta dźwięku (ms)",10,true),8,519,165,34);
   pg.At(offset,171,524,89,29);
@@ -201,7 +244,7 @@ partial class MainForm:PanelForm{
    c.AudioOffsetMs=(int)offset.Value;
    c.Follow=follow.Checked;c.Tracks=all.Select(f=>f()).ToList();
    var active=c.Tracks.Where(t=>t.Rec).ToArray();
-   if(active.Any(t=>t.Id==""||!devices.Any(d=>d.Id==t.Id)))throw new Exception("Wybierz dostępne urządzenie dla każdego REC.");
+   if(active.Any(t=>t.Id==""||!AudioApps.IsApp(t.Id)&&!devices.Any(d=>d.Id==t.Id)))throw new Exception("Wybierz dostępne urządzenie dla każdego REC.");
    if(active.Select(t=>t.Id).Distinct().Count()!=active.Length)throw new Exception("To samo Źródło ma dwa aktywne REC.");
    if(c.Follow&&active.Length>0&&!active.Any(t=>Mixer.Read().Inputs.GetValueOrDefault(t.Id)?.B3==true))throw new Exception("Brak trasy B3 w mikserze. Ustaw ją lub wybierz ręczny miks.");
   });
@@ -218,14 +261,33 @@ partial class MainForm:PanelForm{
   profile.At(L("Profil jakości",13,true,Color.White),24,14,280,43);
   profile.At(L("Ustawienie",10,false,Muted),24,65,215,30);
   profile.At(profiles,24,103,309,35);profile.At(L("Koder obrazu",10,false,Muted),365,65,245,30);profile.At(codec,365,103,-25,35);
-  var video=pg.At(new Pad(true),0,196,0,217);
+  var video=pg.At(new Pad(true),0,196,0,301);
+  var sizes=new[]{(1280,720),(1600,900),(1920,1080),(1920,1200),(2560,1440),(2560,1600),(2560,1080),(3440,1440),(3840,2160)};
+  int Resolution()=>Array.FindIndex(sizes,s=>s.Item1==w.Value&&s.Item2==h.Value)+1;
+  var size=Combo(sizes.Select(s=>$"{s.Item1} × {s.Item2}").Prepend("Własna").ToArray(),220,Resolution());
+  size.SelectionChangeCommitted+=(_,_)=>{
+   int slot=size.SelectedIndex;
+   if(slot==0){w.Focus();return;}
+   var (width,height)=sizes[slot-1];w.Value=width;h.Value=height;
+  };
+  w.ValueChanged+=(_,_)=>size.SelectedIndex=Resolution();h.ValueChanged+=(_,_)=>size.SelectedIndex=Resolution();
+  var nv=Combo(new[]{"P1 • Najszybszy","P2","P3 • Szybki","P4 • Zrównoważony","P5","P6","P7 • Najwyższa jakość"},260,c.NvPreset-1);
+  nv.Enabled=false;
+  codec.SelectedIndexChanged+=(_,_)=>nv.Enabled=codec.SelectedIndex>=0&&codecs.ElementAtOrDefault(codec.SelectedIndex)?.EndsWith("_nvenc")==true;
+  video.At(L("Rozdzielczość"),24,150,184,30);video.At(size,24,185,240,32);
+  video.At(L("Preset NVIDIA NVENC"),365,150,285,30);video.At(nv,365,185,-25,32);
+  loadTab[2]=x=>{
+   profiles.SelectedIndex=x.Profile;setting=true;w.Value=x.Width;h.Value=x.Height;fps.Value=x.FPS;rate.Value=x.Rate;setting=false;
+   nv.SelectedIndex=x.NvPreset-1;
+   if(codecs.Length>0){codec.SelectedIndex=Array.IndexOf(codecs,VideoEncoders.Pick(x.Codec,codecs));codecChosen=true;}
+  };
   video.At(L("Parametry wyjściowe",13,true,Color.White),24,14,390,40);
   string[] pars={"Szerokość","Wysokość","FPS","Bitrate (Mb/s)"};
   for(int i=0;i<4;i++){int x=24+i*180;video.At(L(pars[i],10,false,Muted),x,68,155,27);video.At(new[]{w,h,fps,rate}[i],x,105,144,31);}
-  video.At(estimate,24,145,-20,51);estimate.ForeColor=Amber;
-  pg.At(L("W grze wybierz okno bez ramek, aby ograniczyć ryzyko zatrzymania obrazu po Alt+Tab.",10,false,Muted),8,430,-5,50);
+  video.At(estimate,24,232,-20,51);estimate.ForeColor=Amber;
+  pg.At(L("W grze wybierz okno bez ramek, aby ograniczyć ryzyko zatrzymania obrazu po Alt+Tab.",10,false,Muted),8,500,-5,50);
   clipSeconds.ValueChanged+=(_,_)=>Estimate();
-  Estimate();collect.Add(()=>{c.Width=(int)w.Value;c.Height=(int)h.Value;c.FPS=(int)fps.Value;c.Rate=(int)rate.Value;c.Profile=profiles.SelectedIndex;if(codecChosen||string.IsNullOrEmpty(c.Codec)||codecs.Contains(c.Codec))c.Codec=codecs[codec.SelectedIndex];if(c.Width%2+c.Height%2>0)throw new Exception("Wymiary muszą być parzyste.");Estimate();});
+  Estimate();collect.Add(()=>{c.NvPreset=nv.SelectedIndex+1;c.Width=(int)w.Value;c.Height=(int)h.Value;c.FPS=(int)fps.Value;c.Rate=(int)rate.Value;c.Profile=profiles.SelectedIndex;if(codecChosen||string.IsNullOrEmpty(c.Codec)||codecs.Contains(c.Codec))c.Codec=codecs[codec.SelectedIndex];if(c.Width%2+c.Height%2>0)throw new Exception("Wymiary muszą być parzyste.");Estimate();});
  }
  readonly Label estimate=TextL("",910,50);
  void EventPage(){
@@ -260,7 +322,17 @@ partial class MainForm:PanelForm{
   string[] titles={"Zabójstwo","Powalenie przeciwnika","Śmierć","Moje powalenie","Wygrany mecz"};
   int[] x={23,303,433,567};
   for(int j=0;j<4;j++)rules.At(L(cols[j],10,true,Muted),x[j],8,130,34);
-  collect.Add(()=>c.Detector=detector);
+  var mode=Combo(new[]{"Auto • OCR","Standard","Custom","IBR","Arcade"},182,c.PubgMode);
+  pg.At(mode,6,439,166,32);
+  var toggles=new CheckBox[4];
+  for(int j=0;j<4;j++)toggles[j]=pg.At(Check(new[]{"Standard*","Custom","IBR","Arcade"}[j],c.Modes[j]),183+j*140,435,138,37);
+  var restoreRules=new List<Action<Rule>>();
+  loadTab[3]=x=>{
+   PickMethod(x.Detector);mode.SelectedIndex=x.PubgMode;
+   for(int j=0;j<4;j++)toggles[j].Checked=x.Modes[j];
+   for(int j=0;j<5;j++)restoreRules[j](x.Rules[j]);
+  };
+  collect.Add(()=>{c.Detector=detector;c.PubgMode=mode.SelectedIndex;c.Modes=toggles.Select(t=>t.Checked).ToArray();});
   for(int i=0;i<5;i++){
    var rule=c.Rules[i];var on=Check("",rule.On);var pre=N(rule.Before,1,1800);var post=N(rule.After,0,300);
    int y=46+i*52;var title=rules.At(L(titles[i],11,true),23,y,263,34);
@@ -272,9 +344,10 @@ partial class MainForm:PanelForm{
     sum.ForeColor=on.Checked?Amber:Muted;title.ForeColor=on.Checked?Soft:Muted;
    }
    on.CheckedChanged+=Update;pre.ValueChanged+=Update;post.ValueChanged+=Update;Update(null,null);
+   restoreRules.Add(x=>{on.Checked=x.On;pre.Value=x.Before;post.Value=x.After;});
    collect.Add(()=>{rule.On=on.Checked;rule.Before=(int)pre.Value;rule.After=(int)post.Value;});
   }
-  pg.At(L("Każde zdarzenie tworzy osobny klip. OCR pomija akcje podczas obserwacji gracza.",10,false,Muted),6,426,-8,64);
+  pg.At(L("* Standard obejmuje nierozpoznane mecze. Jeśli OCR pomyli tryb, wybierz go ręcznie.",9,false,Muted),6,473,-8,32);
   pg.At(det,6,-52,-178,47);det.ForeColor=Amber;
   var test=B("Test zdarzenia",()=>{
    if(cap==null||watcher==null||cap.Count<1)throw new Exception("Uruchom bufor i poczekaj na obraz.");
@@ -284,6 +357,7 @@ partial class MainForm:PanelForm{
   pg.At(test,-172,-52,172,46);
  }
  void UpdateKeys(){
+  c.Key=Shortcut.Format(Shortcut.Parse(c.Key));c.StartKey=Shortcut.Format(Shortcut.Parse(c.StartKey));c.FullKey=Shortcut.Format(Shortcut.Parse(c.FullKey));
   var keys=new[]{c.Key,c.StartKey,c.FullKey};if(keys.Distinct(StringComparer.OrdinalIgnoreCase).Count()<3)throw new Exception("Skróty muszą się różnić.");
   shortcuts=keys.Select(k=>new Shortcut(k)).ToArray();
  }
@@ -297,16 +371,16 @@ partial class MainForm:PanelForm{
    using var r=Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
    if(c.Auto)r.SetValue("VAR Clips",Tool.Q(Path.Combine(AppContext.BaseDirectory,"VAR-Clips.exe"))+" --tray");else r.DeleteValue("VAR Clips",false);
   }
-  c.Save();activeCodec=codecs[codec.SelectedIndex];codecChosen=false;retry=DateTime.MinValue;
+  c.Save();preview.Dispose();activeCodec=codecs[codec.SelectedIndex];codecChosen=false;retry=DateTime.MinValue;
   }catch{var backup=JsonSerializer.Deserialize<Config>(previous);for(int i=0;i<5;i++){c.Rules[i].Before=backup.Rules[i].Before;c.Rules[i].After=backup.Rules[i].After;c.Rules[i].On=backup.Rules[i].On;}backup.Rules=c.Rules;c=backup;UpdateKeys();throw;}
  }
  WindowItem Game(){
-  var games=c.Games.Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
-  return WindowItem.All().FirstOrDefault(w=>games.Contains(w.Exe,StringComparer.OrdinalIgnoreCase));
+  return Games.Find(c.Games,c.Discover);
  }
  string drawnBanner="";
  void RefreshUI(){
   bool active=cap!=null;start.Text=active?"Zatrzymaj bufor":"Uruchom bufor";start.Enabled=!stopRequested&&codecs.Length>0;
+  defaults.Enabled=!active;
   apply.Enabled=!active&&codecs.Length>0;save.Enabled=full.Enabled=active&&!stopRequested;
   start.IconName=active?"stop":"play";
   if(save.KeyText!=c.Key){save.KeyText=c.Key;save.Invalidate();}
@@ -315,7 +389,7 @@ partial class MainForm:PanelForm{
   state.Text=active?(stopRequested?"Kończenie sesji…":$"●   Bufor aktywny    ·    {sourceName}    ·    {Math.Min(c.Length,cap.Count)} / {c.Length} s"+(cap.Recording?"    ● REC":"")):armed.Checked?"○   Oczekiwanie na grę":"○   Tryb ręczny";
   state.ForeColor=full.Selected?Red:active?Green:Muted;
   pages[1].Enabled=pages[2].Enabled=pages[5].Enabled=!active;
-  foreach(Control ctrl in pages[3].Controls)if(ctrl is Pad or ComboBox)ctrl.Enabled=!active;
+  foreach(Control ctrl in pages[3].Controls)if(ctrl is Pad or ComboBox or CheckBox)ctrl.Enabled=!active;
   foreach(var i in diskChoice)i.Enabled=!active;
   quickMix.Enabled=!active;changeSource.Enabled=!active;
   UpdateSummary();
@@ -339,11 +413,17 @@ partial class MainForm:PanelForm{
     if(shortcuts[1].Hit())Toggle();
     if(shortcuts[2].Hit())Full();
    }
-   if(cap!=null&&page==0&&counter%4==0)soundCard.Invalidate();
+   if(counter%4==0){
+    if(cap==null&&page==0&&Visible&&WindowState!=FormWindowState.Minimized){
+     if(!preview.Running)preview.Start(previewTracks());
+     if(preview.Error!=null){Message(preview.Error);preview.Error=null;}
+    }else preview.Dispose();
+    if(page==0)soundCard.Invalidate();
+   }
    if(++counter%33!=0)return;
    RefreshUI();
    if(cap!=null){live.Text=cap.Levels;if(counter%330==0)Trace(live.Text);}
-   if(codecs.Length>0&&cap==null&&armed.Checked&&DateTime.Now>retry&&Game() is WindowItem game)Begin(game,false);
+   if(codecs.Length>0&&cap==null&&!ContainsFocusedBox(this)&&type.SelectedIndex==0&&armed.Checked&&DateTime.Now>retry&&Game() is WindowItem game)Begin(game,false);
    else if(cap!=null&&target!=null&&!target.Alive())Stop();
   }catch(Exception e){Message(e.Message);retry=DateTime.Now.AddSeconds(15);}
  }
@@ -363,14 +443,17 @@ partial class MainForm:PanelForm{
   bool pubg=!desktop&&w.Exe.Equals("TslGame.exe",StringComparison.OrdinalIgnoreCase);
   screen=desktop?Screen.AllScreens[windows.SelectedIndex]:Screen.FromHandle(w.Handle);
   string source=desktop?"monitor_idx="+windows.SelectedIndex:"hwnd="+w.Handle.ToInt64();
-  var session=new Capture(c.WithCodec(activeCodec),pubg,Report);session.Start(source);
+  preview.Dispose();
+  var config=c.WithCodec(activeCodec);
+  if(c.GroupGames)config.Folder=Path.Combine(c.Folder,desktop?"Pulpit":Games.Folder(w.Exe));
+  var session=new Capture(config,pubg,Report);session.Start(source);
   target=w;cap=session;sourceName=desktop?"Pulpit":w.Exe;watcher=new();det.Text="";
   Message("Przechwytywanie • "+sourceName+"     |     Zatrzymaj bufor, aby zmienić ustawienia.");RefreshUI();
   if(pubg&&c.Detector>0){
    var token=watcher.Token;
    _=Task.Run(()=>Detect.Watch(session.Work,(i,nick)=>{
     if(!token.IsCancellationRequested&&!IsDisposed&&IsHandleCreated)BeginInvoke((Action)(()=>{if(!token.IsCancellationRequested)Event(i,session,token,false,nick);}));
-   },s=>{if(!token.IsCancellationRequested&&!IsDisposed&&IsHandleCreated)BeginInvoke((Action)(()=>{if(token.IsCancellationRequested)return;det.Text=sourceInfo.Text=s;Trace(s);}));},token,session.Analysis));
+   },s=>{if(!token.IsCancellationRequested&&!IsDisposed&&IsHandleCreated)BeginInvoke((Action)(()=>{if(token.IsCancellationRequested)return;det.Text=sourceInfo.Text=s;Trace(s);}));},token,session.Analysis,new MatchFilter(config)));
   }
   if(!pubg&&c.Detector>0)sourceInfo.Text="Zdarzenia PUBG nieaktywne • wybierz okno TslGame.exe, a nie monitor.";
   if(c.Detector==0)sourceInfo.Text="Wykrywanie zdarzeń wyłączone";

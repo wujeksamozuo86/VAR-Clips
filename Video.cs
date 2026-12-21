@@ -9,6 +9,12 @@ class Rule{
 class Config{
  public string Folder{get;set;}=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos),"VAR Clips");
  public string Cache{get;set;}=Path.GetTempPath();
+ public bool Discover{get;set;}=true;
+ public bool GroupGames{get;set;}=true;
+ public bool WaitForGame{get;set;}=true;
+ public int NvPreset{get;set;}=3;
+ public int PubgMode{get;set;}
+ public bool[] Modes{get;set;}={true,true,true,true};
  public string Games{get;set;}="TslGame.exe";
  public string Key{get;set;}="F12";public string StartKey{get;set;}="Ctrl+F10";public string FullKey{get;set;}="Ctrl+F11";
  public int Length{get;set;}=120; public bool Disk{get;set;} public bool Auto{get;set;}
@@ -100,7 +106,7 @@ class Capture:IDisposable{
   // For the live-pipe regression, timestamp each sample at actual delivery.
   if(source=="testpipe:")video+=",format=bgra,realtime,settb=AVTB,setpts='(time(0)-RTCSTART/1000000)/TB'";
   video+=VideoClock(c.FPS,epochMs,offset)+",format=yuv420p[v]";
-  string codec=VideoEncoders.Args(c.Codec,c.FPS,c.Rate);
+  string codec=VideoEncoders.Args(c.Codec,c.FPS,c.Rate,c.NvPreset);
   string target=tracks.Count==0?Output:" -movflags +frag_every_frame+empty_moov+default_base_moof+skip_trailer -flush_packets 1 -f mp4 pipe:1";
   return "-hide_banner -nostats -loglevel level+verbose -y -filter_complex "+Tool.Q(video)+" -map [v] -an"+
    " "+codec+

@@ -11,7 +11,7 @@ using System.Security.Cryptography;
 using System.Linq;
 using System.Drawing;
 using System.Reflection;
-[assembly:AssemblyVersion("0.2.10.0")]
+[assembly:AssemblyVersion("0.2.11.0")]
 [assembly:AssemblyProduct("VAR Clips")]
 static class Launcher {
  // Microsoft release metadata: dotnetcli.blob.core.windows.net/dotnet/release-metadata/8.0/releases.json
