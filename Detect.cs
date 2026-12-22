@@ -4,6 +4,7 @@ class Detect{
  internal static int Match(string input){
   string t=new string(input.ToUpperInvariant().Replace('Ł','L').Normalize(NormalizationForm.FormD).Where(c=>CharUnicodeInfo.GetUnicodeCategory(c)!=UnicodeCategory.NonSpacingMark).ToArray());
   t=Regex.Replace(t,@"\s+"," ").Replace("Y0U","YOU").Replace("K1LL","KILL").Replace("KlLL","KILL");
+  if(Regex.IsMatch(t,@"\b(?:GRACZ\s+TY\s+)?ZOSTAL(?:ES)?\s*ZNEUTRALIZOWAN[YA]\b"))return 3;
   if(t=="VAR_SPECTATOR"||Regex.IsMatch(t,@"\b(?:ASYST\w*|ASSISTS?)\b"))return -1;
   if(Regex.IsMatch(t,@"MECZYK WYGRANY|KURCZAK PODANY|MECZYK MECZYK KURCZAK|KURCZAK OBIAD"))return 4;
   if(Regex.IsMatch(t,@"\bGRACZ\s+TY\s+ZG[I1]NA[LIT]\b"))return 2;
@@ -35,8 +36,8 @@ class Detect{
     var pump=feed?.Pump(p,state,source.Token)??Task.CompletedTask;
     try{
     using var reg=cancel.Register(()=>{try{p.Kill();}catch{}});
-    var err=p.StandardError.ReadToEndAsync();var history=new EventHistory();int frames=0,events=0;long resumeAt=0;
-    var deaths=new DeathCheck();
+    var err=p.StandardError.ReadToEndAsync();var history=new EventHistory();int frames=0,events=0;string paused=null;
+    var reader=new HudReader();
     state("OCR • oczekiwanie na obraz");
     while(await p.StandardOutput.ReadLineAsync(cancel) is string s){
      if(s=="READY"){state("OCR gotowy");continue;}
@@ -47,18 +48,13 @@ class Detect{
      }
      // Avoid triggering on a single missing overlay during a spectator switch.
      long now=Environment.TickCount64;
-     if(text=="VAR_SPECTATOR"){
-      deaths.Confirm(false,now);
-      if(resumeAt==0)state("OCR • obserwacja gracza");
-      resumeAt=now+1500;
-      continue;
+     if(text is "VAR_SPECTATOR" or "VAR_INACTIVE"){
+      reader.Pause(now);
+      if(paused!=text)state(text=="VAR_SPECTATOR"?"OCR • obserwacja gracza":"OCR • mapa lub oczekiwanie");
+      paused=text;continue;
      }
-     if(resumeAt!=0){
-      if(now<resumeAt&&Match(text)!=4)continue;
-      resumeAt=0;state("OCR gotowy");
-     }
-     bool confirmed=deaths.Confirm(text.Split('\n').Any(l=>Match(l)==2),now);
-     foreach(var item in history.Frame(text,now,confirmed)){events++;hit(item.kind,item.name);}
+     paused=null;
+     foreach(var item in reader.Read(history,text,now)){events++;hit(item.kind,item.name);}
      if(frames%8==1)state($"OCR • {(filter==null?"":filter.Label+" • ")}klatki {frames} • zdarzenia {events}");
     }
     if(!cancel.IsCancellationRequested){

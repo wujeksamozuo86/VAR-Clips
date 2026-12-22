@@ -176,7 +176,7 @@ class Reader { static readonly int[] P0={124,12,125,14,11,8,9,7,37,8,36,5,144,2,
   return await Recognize(image,engine);
  }
  static async Task<string> Recognize(byte[] image,OcrEngine engine,bool compact=false){
-  string hud=Hud(image);if(hud.Length>0&&!hud.EndsWith(" GRACZA"))return hud; using(var stream=new InMemoryRandomAccessStream()){
+  string hud=Hud(image);if(hud=="VAR_SPECTATOR"||hud.StartsWith("MECZYK"))return hud; using(var stream=new InMemoryRandomAccessStream()){
    using(var writer=new DataWriter(stream)){writer.WriteBytes(image);await writer.StoreAsync();writer.DetachStream();}
    stream.Seek(0);var decoder=await BitmapDecoder.CreateAsync(stream);
    // Most messages live in the centre. Retain one full-screen scan per
@@ -186,6 +186,10 @@ class Reader { static readonly int[] P0={124,12,125,14,11,8,9,7,37,8,36,5,144,2,
    using(var bmp=compact?await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8,BitmapAlphaMode.Ignore,crop,
      ExifOrientationMode.IgnoreExifOrientation,ColorManagementMode.DoNotColorManage):await decoder.GetSoftwareBitmapAsync()){
     var result=await engine.RecognizeAsync(bmp);
+    // Never let a visual template override map or pre-match text.
+    if(!compact&&Regex.IsMatch(result.Text.ToUpperInvariant(),
+      @"REJESTR\s+MECZU|MATCH\s+LOG|(?:ROZGRYWKA|MECZ|GRA)\s+(?:ROZPOCZNIE|ZACZYNA)|ZACZYNA\s+SI[ĘE]\s+ZA|OCZEKIWANIE\s+NA\s+GRACZY|MATCH\s+STARTS\s+IN|WAITING\s+FOR\s+PLAYERS"))
+     return "VAR_INACTIVE";
     if(hud.Length>0){
      var words=result.Lines.SelectMany(l=>l.Words).Where(w=>w.BoundingRect.Height>=7&&w.BoundingRect.Height<=35)
       .OrderBy(w=>w.BoundingRect.Y+w.BoundingRect.Height/2).ToList();

@@ -141,7 +141,45 @@ static class Test{
   File.Delete(segment);
   File.WriteAllLines(Path.Combine(root,"regression.log"),result);
  }
+ static void CheckHudReader(){
+  var reader=new HudReader();var history=new EventHistory();
+  long now=0;
+  void Check(string input,params int[] expected){
+   var actual=reader.Read(history,input,now+=250).Select(e=>e.kind).ToArray();
+   if(!actual.SequenceEqual(expected))throw new Exception($"HUD {now}: {string.Join(",",actual)} / {string.Join(",",expected)}");
+  }
+  const string knock="VAR_HINT GRACZ TY ZNEUTRALIZOWAL GRACZA\n";
+  const string death="VAR_HINT GRACZ X ZABIL GRACZA TY\n";
+  const string kill="VAR_HINT GRACZ TY ZABIL GRACZA\n";
+  const string banner="Gracz TY ZNEUTRALIZOWAŁ gracza [TAG] Bravo_333 przy użyciu: MG3";
+  Check(knock+"ALI Ł gracza [TAG] Bravo_");
+  Check(knock+"Gra AŁ gracza [TAG] Bravo-333 przy",1);
+  Check(knock+banner);
+  Check(knock+banner.Replace("Bravo_333","Brav0_333"));
+  Check(knock+banner.Replace("333","334"));
+  Check(knock+banner.Replace("333","334"),1);
+  Check(death+"Gracz TY został ZNEUTRALIZOWANY poza strefą gry",3);
+  Check(knock+"został ZNEUTRALIZOWANY poza strefą gry");
+  Check(death+"został ZNEUTRALIZOWANY poza strefą gry");
+  Check(death+"Lodge");Check(death+"Hydroelectric");
+  Check("VAR_INACTIVE");Check("Gracz TY ZABIL gracza Alpha");Check(death+"Gracz X ZABIL gracza TY");
+  now+=2000;
+  Check(kill+"Gracz X ZABIL gracza TY przy użyciu: S12K");
+  Check(kill+"Gracz X ZABIL gracza TY przy użyciu: S12K",2);
+  Check("Gracz TY ZABIL gracza Alpha",0);
+  Check("Gracz TY ZABIL gracza Delta");
+  Check("Gracz TY ZABIL gracza Delta",0);
+  Check("MECZYK WYGRANY! KURCZAK PODANY!",4);
+  Check("MECZYK MECZYK KURCZAK OBIAD");
+  now+=12000;
+  Check(death+"[TAG] ZABIŁ T !");
+  Check(death+"[TAG] ZABIŁ",2);
+  Check(knock+"Gracz TY ZNEUTRALIZOWAŁ gracza Delta82 prz yciu: Vector",1);
+  Check(knock+"Gracz TY ZNEUTRALIZOWAŁ gracza Delta82 przy użyciu: Vector");
+  Check(knock+"Gracz TY ZNEUTRALIZOWAŁ gracza Delta82 przy użyciu: Vector");
+ }
  static void CheckSetup(string dir,bool live){
+  CheckHudReader();
   Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);Application.EnableVisualStyles();
   if(Shortcut.Format(Shortcut.Parse("CTRL + T"))!="Ctrl+T"||Shortcut.Format(Shortcut.Parse("Alt+Shift+F11"))!="Alt+Shift+F11")throw new Exception("Skróty");
   try{Shortcut.Parse("Ctrl");throw new InvalidOperationException("Sam Ctrl");}catch(Exception ex)when(ex.Message.Contains("Dodaj")){}
@@ -221,10 +259,10 @@ static class Test{
   if(args.Length==2&&args[0]=="--test-history"){
    var result=new List<string>();
    foreach(string path in Directory.GetFiles(args[1],"*.frames")){
-    var history=new EventHistory();long time=0;
+    var history=new EventHistory();var reader=new HudReader();long time=0;
     foreach(var data in File.ReadLines(path)){
      var text=System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(data));
-     foreach(var item in history.Frame(text,time,false))result.Add(Path.GetFileName(path)+" "+time+" "+item.kind+" "+item.name);
+     foreach(var item in reader.Read(history,text,time))result.Add(Path.GetFileName(path)+" "+time+" "+item.kind+" "+item.name);
      time+=250;
     }
    }

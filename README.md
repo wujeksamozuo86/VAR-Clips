@@ -4,7 +4,7 @@
 
 Rozpakuj cały folder i uruchom **VAR-Clips.exe**. Jeśli brakuje .NET 8 Desktop x64, program pobierze je bezpośrednio z Microsoftu (około 67 MB). Jeśli brakuje FFmpeg, kliknij **Pobierz** w aplikacji. Pierwsze pobranie wymaga internetu. Do OCR potrzebny jest systemowy język rozpoznawania tekstu. Opcja „Code → Download ZIP” pobiera źródła.
 
-**Nagrywanie gier i edycja klipów na Windows 11** · Wersja testowa 0.2.11 · Autor OkiemTestera
+**Nagrywanie gier i edycja klipów na Windows 11** · Wersja testowa 0.2.12 · Autor OkiemTestera
 
 Gdy uda Ci się ciekawa akcja, naciśnij **F12**. VAR Clips zapisze ostatnie sekundy lub minuty rozgrywki z bufora. Długość klipu wybierasz wcześniej. W PUBG możesz też włączyć automatyczny zapis po zabójstwie, powaleniu, śmierci lub wygranej.
 
@@ -94,6 +94,10 @@ Wybierz widok **Szczegóły** lub **Miniatury** i otwórz klip. Podgląd, oś cz
 
 <details>
 <summary>Historia wersji, szczegóły techniczne i testy</summary>
+
+## Zmiany w wersji 0.2.12
+
+- PUBG – poprawione rozróżnianie sprawcy i ofiary, rozpoznawanie własnego powalenia poza strefą oraz filtrowanie powtórzeń komunikatów. OCR wstrzymuje rozpoznawanie akcji po wykryciu mapy lub oczekiwania na mecz. Osobne zdarzenia nadal mogą zawierać wspólny fragment nagrania.
 
 ## Zmiany w wersji 0.2.11
 
