@@ -240,6 +240,16 @@ static class Test{
    if(failure!=null)throw failure;
    if((mode!="exit"&&mode!="cancel")!=(result==DialogResult.OK&&gate.Selected==path)||installs!=(mode=="fail"?2:mode=="exit"||mode=="retry"?0:1))throw new Exception("Dialog "+mode);
   }
+  string entry=null;
+  int changes=0;
+  void CheckRun(bool enabled)=>MainForm.SyncStartup(@"C:\Nowy folder\VAR-Clips.exe",enabled,()=>entry,v=>{entry=v;changes++;},()=>{entry=null;changes++;});
+  CheckRun(true);
+  if(entry!="\"C:\\Nowy folder\\VAR-Clips.exe\" --tray")throw new Exception("Brak wpisu autostartu");
+  var correct=entry;CheckRun(true);
+  entry="old";CheckRun(true);
+  if(entry!=correct||changes!=2)throw new Exception("Aktualizacja autostartu");
+  CheckRun(false);CheckRun(false);
+  if(entry!=null||changes!=3)throw new Exception("Wyłączenie autostartu");
   File.WriteAllText(Path.Combine(dir,"setup-ok"),live?path:"OK");
  }
  [STAThread]static void Main(string[] args){
@@ -314,7 +324,7 @@ static class Test{
   Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);Application.EnableVisualStyles();
   using var single=new Mutex(true,@"Local\VARClipsUserSession",out bool first);
   if(!first){PanelForm.Warn("VAR Clips działa w zasobniku.");return;}
-  try{if(!FFmpegSetup.Ensure())return;Application.Run(new MainForm(args.Contains("--tray"),Config.Load()));}catch(Exception e){PanelForm.Warn(e.Message);}
+  try{if(!FFmpegSetup.Ensure())return;var cfg=Config.Load();bool hidden=args.Contains("--tray");MainForm.CheckStartup(cfg,hidden);Application.Run(new MainForm(hidden,cfg));}catch(Exception e){PanelForm.Warn(e.Message);}
  }
 }
 

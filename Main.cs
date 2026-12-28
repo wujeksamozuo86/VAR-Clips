@@ -361,16 +361,37 @@ partial class MainForm:PanelForm{
   var keys=new[]{c.Key,c.StartKey,c.FullKey};if(keys.Distinct(StringComparer.OrdinalIgnoreCase).Count()<3)throw new Exception("Skróty muszą się różnić.");
   shortcuts=keys.Select(k=>new Shortcut(k)).ToArray();
  }
+ internal static void SyncStartup(string exe,bool enabled,Func<string> read,Action<string> write,Action remove){
+  string current=read();
+  if(!enabled){if(current!=null)remove();return;}
+  string command=Tool.Q(exe)+" --tray";
+  if(!string.Equals(current,command,StringComparison.OrdinalIgnoreCase))write(command);
+ }
+ static void RegisterStartup(bool enabled){
+  const string key=@"Software\Microsoft\Windows\CurrentVersion\Run",name="VAR Clips";
+  string exe=Path.Combine(AppContext.BaseDirectory,"VAR-Clips.exe");
+  if(enabled&&!File.Exists(exe))throw new FileNotFoundException("Brak VAR-Clips.exe. Rozpakuj całą paczkę.");
+  SyncStartup(exe,enabled,
+   ()=>{using var r=Registry.CurrentUser.OpenSubKey(key);return r?.GetValue(name) as string;},
+   value=>{using var r=Registry.CurrentUser.CreateSubKey(key);r.SetValue(name,value);Trace("Autostart zaktualizowany");},
+   ()=>{using var r=Registry.CurrentUser.OpenSubKey(key,true);r?.DeleteValue(name,false);});
+ }
+ internal static void CheckStartup(Config cfg,bool hidden){
+  Trace("Uruchomienie "+AppVersion+(hidden?" (zasobnik)":" (okno)"));
+  if(!cfg.Auto||hidden)return;
+  try{RegisterStartup(true);}
+  catch(Exception e){
+   Trace("Błąd autostartu: "+e.Message);
+   PanelForm.Warn("Nie udało się ustawić autostartu VAR Clips. "+e.Message);
+  }
+ }
  void Apply(){
   if(cap!=null)throw new Exception("Zatrzymaj bufor przed zmianą ustawień");
   var previous=JsonSerializer.Serialize(c);
   try{
   bool startup=c.Auto;
   foreach(var read in collect)read();UpdateKeys();
-  if(startup!=c.Auto){
-   using var r=Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
-   if(c.Auto)r.SetValue("VAR Clips",Tool.Q(Path.Combine(AppContext.BaseDirectory,"VAR-Clips.exe"))+" --tray");else r.DeleteValue("VAR Clips",false);
-  }
+  if(c.Auto||startup)RegisterStartup(c.Auto);
   c.Save();preview.Dispose();activeCodec=codecs[codec.SelectedIndex];codecChosen=false;retry=DateTime.MinValue;
   }catch{var backup=JsonSerializer.Deserialize<Config>(previous);for(int i=0;i<5;i++){c.Rules[i].Before=backup.Rules[i].Before;c.Rules[i].After=backup.Rules[i].After;c.Rules[i].On=backup.Rules[i].On;}backup.Rules=c.Rules;c=backup;UpdateKeys();throw;}
  }
